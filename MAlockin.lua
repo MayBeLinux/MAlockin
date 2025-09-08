@@ -101,14 +101,8 @@
     ]]--
 
 
-    function Create_File(path , password , displayHandle)
-    Printf(Current_OS)
-    Printf("Debug Function Create_File")
-    Printf(path)
+    function Create_File(path , password , displayHandle, ...)
     if Current_OS == "Windows" then
-        Printf(Current_OS)
-        --local Windows_Path = path.."grandMA3\\gma3_library\\LumiArt-Studio"
-        Printf(Windows_Path)
         os.execute('mkdir "' .. path .. 'grandMA3\\gma3_library\\LumiArt-Studio"')
         local file = io.open(path.. '//grandMA3//gma3_library//LumiArt-Studio//data.dat' , 'w')
         Printf("Debug save File")
@@ -173,7 +167,7 @@
     --## ------------------------SAVE FILE TO AN USB STICK--------------------------------------------------
 
 
-    function Detect_USBDrive(password , displayHandle)
+    function Detect_USBDrive(password , displayHandle) -- Renvoie du Display Handle pour l'ouverture de la fenêtre pour les USB STICK 
     local drive = Root().Temp.DriveCollect
     local driver_found = {}
     local driver_path = {}
@@ -188,15 +182,26 @@
 
     local selection_drive = PopupInput({
         title="drive you want to save the file", 
-        caller=displayHandle, 
+        caller= displayHandle, 
         items= driver_found })
 
 
     if selection_drive ~= nil then
         local users_path = driver_path[selection_drive]
         Printf(users_path)  -- Debug USB Drive Path 
-        Create_File(users_path , password)
+        Create_File(users_path , password) -- Rappelle de la fonction pour crée le fichier de configurations du mot de passe 
         Printf("Debug USB")
+    
+    elseif driver_found[1] == nil then
+        local defaultCommandButtons = {
+            {value = 0 , name = "OK"}}
+        local message = {
+            icon = "Usb3",
+            backColor = Rose,
+            title = "Driver not found",
+            message = "Please insert an USB Drive",
+            commands = defaultCommandButtons }
+        MessageBox(message) -- Appelle de la MessageBox avec le Handle en Lien
     end
     
     
@@ -636,6 +641,7 @@
     signalTable.OK_Clicked = function(caller)
         signalTable.Text1Changed = function(caller)
             Password1 = caller.Content
+        
         end
         signalTable.Text2Changed = function(caller)
             Password2 = caller.Content
@@ -644,8 +650,9 @@
             Printf("Debug PrintF Password Correct")
             Echo("Debug Echo Password Correct")
             Detect_USBDrive(Password1 , display_handle)
+            Printf("Debug ouverture de la vue USB Stick")
         else
-            MessageBox({title = "Password Error" , message = "Password do not match"  , commands = {{value = 1 , name = "Retry" }}})
+            MessageBox({title = "Password Error" , message = "Password do not match"  , caller = display_handle, commands = {{value = 1 , name = "Retry" }}})
         end
     end
 
@@ -660,8 +667,8 @@
 
 
     function Main(display_handle)     -- Function principale de plugin de démarrage // Ratacher chaque fonction dans le bon ordre de démarrage avec des couroutine
-
-    UI_CreateYourPassword(display_handle)
+    UI_CONFIGURATION(display_handle)
+    --UI_CreateYourPassword(display_handle)
 
 
     --UI_Start()

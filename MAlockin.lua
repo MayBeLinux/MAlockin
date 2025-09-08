@@ -2,6 +2,7 @@
     ------------------------------------------------------------------------------------
     -- Plugin Name : MAlockin
     -- Author : LumiArt - Studio 
+    -- Version : Git 1.2.0
     -- Requirements : https / smtp / os 
     ------------------------------------------------------------------------------------
 
@@ -203,21 +204,18 @@
             commands = defaultCommandButtons }
         MessageBox(message) -- Appelle de la MessageBox avec le Handle en Lien
     end
-    
-    
-    
-    end
+end
 
 
-
+--##---------------------------------- EXIT SHOW  ----------------------------------------------------------------------
 
     function exit_Show()
         Printf("Maximum entry tries exceeded. Exiting show.")
-        Cmd('Load "EMPTY_SHOW" /All /nc')
+        Cmd('Load "empty_show" /All /nc')
         end
 
 
-    --## ------------------------SEND A REQUEST HTTP TO THE SERVER--------------------------------------------------    
+--## ------------------------SEND A REQUEST HTTP TO THE SERVER--------------------------------------------------    
 
     function send_LOG(PC_NAME, USERS, TIMESTAMP, GMA3_SHOW_NAMES, GMA3_VERSION, GMA3_SESSION)
         local http = require("http")
@@ -228,11 +226,10 @@
     end
 
 
+--## ------------------------CREATE THE UI CONFIGURATION-------------------------------------------------- 
 
-    --## ------------------------CREATE THE UI CONFIGURATION-------------------------------------------------- 
 
-
-    function UI_CONFIGURATION(displayHandle)
+    function UI_MAIN(displayHandle)
         local displayIndex = Obj.Index(GetFocusDisplay())
         if displayIndex > 5 then
             displayIndex = 1
@@ -301,37 +298,33 @@
     dlgFrame.W = "100%"
     dlgFrame.Columns = 1
     dlgFrame.Rows = 4
-    dlgFrame.Anchors = {
-    left = 0,
-    right = 0,
-    top = 1,
-    bottom = 1
-    }
+    dlgFrame.Anchors = {left = 0, right = 0, top = 1, bottom = 1}
+
     dlgFrame[1][1].SizePolicy = "Fixed"    -- IMAGE BASE SIZE DONT TOUCH THE SIZE PLEAAAAAASSSSSSSSSSEE JOSH 
     dlgFrame[1][1].Size = "270"
 
 
-    dlgFrame[1][2].SizePolicy = "Fixed"  
+    dlgFrame[1][2].SizePolicy = "Fixed"
     dlgFrame[1][2].Size = "60"
 
 
-    dlgFrame[1][3].SizePolicy = "Fixed"   
+    dlgFrame[1][3].SizePolicy = "Fixed"
     dlgFrame[1][3].Size = "60"
 
 
-    dlgFrame[1][4].SizePolicy = "Fixed"  
+    dlgFrame[1][4].SizePolicy = "Fixed"
     dlgFrame[1][4].Size = "50" 
 
 
-    local button_Icon = dlgFrame:Append("Button")                                -- DONT TOUCH IMAGES BASE OF PARENT VIEW
-    button_Icon.ContentDriven = "Yes"                                            -----------------------------------------
-    button_Icon.ContentWidth = "No"                                              -----------------------------------------
-    button_Icon.TextAutoAdjust = "No"                                            -----------------------------------------
-    button_Icon.Anchors = {left = 0, right = 0, top = 0, bottom = 0}             -----------------------------------------
-    button_Icon.Padding = {left = 0, right = 0, top = 0, bottom = 0}             -----------------------------------------
-    button_Icon.Icon = "LumiArt_Studio_Welcome"                                  -----------------------------------------
-    button_Icon.HasHover = "No"                                                  -- TOUCHE PAS A LA LIGNE JOSH MINCE QUOI 
-    button_Icon.BackColor = Rose 
+    local Images = dlgFrame:Append("Button")                                -- DONT TOUCH IMAGES BASE OF PARENT VIEW
+    Images.ContentDriven = "Yes"                                            -----------------------------------------
+    Images.ContentWidth = "No"                                              -----------------------------------------
+    Images.TextAutoAdjust = "No"                                            -----------------------------------------
+    Images.Anchors = {left = 0, right = 0, top = 0, bottom = 0}             -----------------------------------------
+    Images.Padding = {left = 0, right = 0, top = 0, bottom = 0}             -----------------------------------------
+    Images.Icon = "LumiArt_Studio_Welcome"                                  -----------------------------------------
+    Images.HasHover = "No"                                                  -- TOUCHE PAS A LA LIGNE JOSH MINCE QUOI 
+    Images.BackColor = Rose 
 
 
     --##------------------------UI LAYOUT GRID---------------------------------------------------
@@ -634,7 +627,7 @@
 
 
     signalTable.Return_Clicked = function(caller)
-        UI_CONFIGURATION()
+        UI_MAIN()
         
     end
 
@@ -667,12 +660,11 @@
 
 
     function Main(display_handle)     -- Function principale de plugin de démarrage // Ratacher chaque fonction dans le bon ordre de démarrage avec des couroutine
-    UI_CONFIGURATION(display_handle)
+    UI_MAIN(display_handle)
     --UI_CreateYourPassword(display_handle)
 
 
     --UI_Start()
-    --UI_CONFIGURATION()  -- Function Principale de l'UI utilisateur
 
 
     end

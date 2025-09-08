@@ -1,0 +1,672 @@
+    -- DISCLAIMER ABOUT THIS PLUGIN // The plugin use an internet connection to send an relative information in the server 
+    ------------------------------------------------------------------------------------
+    -- Plugin Name : MAlockin
+    -- Author : LumiArt - Studio 
+    -- Requirements : https / smtp / os 
+    ------------------------------------------------------------------------------------
+
+    --## VARIABLES PC CONFIGURATION ##-- 
+    local PC_NAME = os.getenv("COMPUTERNAME")  -- Informations pour la requetes HTTP
+    local USERS = os.getenv("USERNAME")        -- Informations pour la requetes HTTP
+    local TIMESTAMP = os.date("%Y-%m-%d %H:%M:%S")  -- Informations pour la requetes HTTP
+    local SET_MANET_OFF = Cmd("Set Root 5 Property 'EnableNetwork' 'off' ")  -- Cette commande désactive le manet donc toutes connexion avec les serveurs MA Lighting
+    --local Root = Root()
+    --local GMA3_SHOW_NAMES = Root.manetsocket.showfile
+    --local GMA3_VERSION = Root.manetsocket.version
+    --local GMA3_SESSION = Root.manetsocket.session
+    --## --------------------------------------------------------------------------
+
+
+
+
+    --## VARIABLES DISPLAY HANDLE --##
+    local pluginName = select(1, ...)
+    local componentName = select(2, ...)
+    local signalTable = select(3, ...)
+    local myHandle = select(4, ...)
+    --## --------------------------------------------------------------------------
+
+
+
+    --## ------------------------WHAT IS THE OS TYPE--------------------------------------------------
+
+    function What_OS()
+    local OS_Type = HostOS()
+    local path = nil
+
+    if OS_Type == "Windows" then
+        Current_OS = "Windows"
+        local path = "C:/ProgramData/MALightingTechnology/gma3_2.3.0/shared/resource/textures/myLogo.tga"
+
+    elseif OS_Type == "Mac"then
+        Current_OS = "Mac"
+        local path = "PATH TO TEXTURES IN MACOS SYSTEME"
+
+    elseif OS_Type == "Linux" then
+        Current_OS = "Linux"
+        local path = "PATH TO TEXTURES IN LINUX SYSTEME"
+
+        return OS_Type
+    end
+    end
+
+    --## ------------------------CREATE XML FILE TO REFERENCE MY IMAGES IN .TGA--------------------------------------------------
+
+    function Update_XML()
+        local XML = io.open(path, "w")
+        XML:write("<?xml version='1.0' encoding='UTF-8'?>")
+        XML:write("<GMA3 DataVersion='2.3.0.4'>")
+        XML:write("  <Texture Name='LumiArt_Studio_Welcome' FileName='LumiArt_Studio_Welcome.tga'/>")
+        XML:write("</GMA3>")
+        XML:close()
+
+        Cmd("ChangeDestination GraphicsRoot.TextureCollect.Textures")
+        Cmd("Import Textures 'LumiArt_Studio_Welcome'")
+    end
+
+
+    --## ------------------------DECODED BASE64 VERS .TGA--------------------------------------------------
+    --[[
+    local image_base64 = nil
+    local base = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/"
+
+
+    function decode_Base64()
+        data = string.gsub(data, '[^'..image_base64..'=]', '')
+        return (data:gsub('.', function(x)
+            if (x == '=') then return '' end
+            local r,f='',(b:find(x)-1)
+            for i=6,1,-1 do r=r..(f%2^i - f%2^(i-1) > 0 and '1' or '0') end
+            return r;
+        end):gsub('%d%d%d?%d?%d?%d?%d?%d?', function(x)
+            if (#x ~= 8) then return '' end
+            local c=0
+            for i=1,8 do c=c + (x:sub(i,i)=='1' and 2^(8-i) or 0) end
+            return string.char(c)
+        end))
+    end
+
+    local decoded_tga = decode_Base64(image_base64)
+    local path = path_image
+
+    local f = io.open(path, "wb")
+    if f then 
+        f:write(decoded_tga)
+        f:close()
+        Printf("Image saved successfully to " .. path)
+    else 
+        Printf("Failed to save image to " .. path)
+    end
+
+    ]]--
+
+
+    function Create_File(path , password , displayHandle)
+    Printf(Current_OS)
+    Printf("Debug Function Create_File")
+    Printf(path)
+    if Current_OS == "Windows" then
+        Printf(Current_OS)
+        --local Windows_Path = path.."grandMA3\\gma3_library\\LumiArt-Studio"
+        Printf(Windows_Path)
+        os.execute('mkdir "' .. path .. 'grandMA3\\gma3_library\\LumiArt-Studio"')
+        local file = io.open(path.. '//grandMA3//gma3_library//LumiArt-Studio//data.dat' , 'w')
+        Printf("Debug save File")
+        if file then 
+            file:write("KEY : " ..password.. "\n")
+            file:write("OP : true")
+            file:write()
+            file:write()
+            file:close()
+            Printf("File write in the usb stick" ..path)
+        end
+    elseif OS_Type == "Mac" then 
+
+
+    elseif OS_Type == "Linux" then
+
+    end
+    end
+
+
+
+
+
+
+
+
+
+
+
+
+    --## ------------------------ENTER PASSWORD TO AN FILE IN USB STICK--------------------------------------------------
+
+
+    function Enter_Password()
+        local MAX_TRIES = 10
+        local TRIES = 0
+        local granted = false
+
+        while TRIES < MAX_TRIES do
+            local PASSWORD = GetVar(GlobalVars(), 'PASSKEY')
+
+            if PASSWORD == PASSWORD then
+                granted = true
+                Printf("Access Granted")
+                -- Appelle vers la fonction pour envoyer une requête HTTP
+                -- Appelle vers la fonction pour fermer le displayHandle
+                return 
+            else
+            TRIES = TRIES + 1
+            -- Appelle vers la fonction du DisplayHandle
+            Printf("Access Denied")
+
+            if TRIES >= MAX_TRIES then
+                exit_Show()
+                -- Appelle vers la fonction d'envoie d'une requête HTTP
+            end
+            end
+        end
+    end
+
+
+    --## ------------------------SAVE FILE TO AN USB STICK--------------------------------------------------
+
+
+    function Detect_USBDrive(password , displayHandle)
+    local drive = Root().Temp.DriveCollect
+    local driver_found = {}
+    local driver_path = {}
+    local users_path = nil
+    for _, driver in ipairs(drive) do
+        if driver.name == "Internal" or string.match(driver.name , "^gma3_")  then
+        else
+        table.insert(driver_found, driver.name)
+        table.insert(driver_path, driver.path)
+        end
+    end
+
+    local selection_drive = PopupInput({
+        title="drive you want to save the file", 
+        caller=displayHandle, 
+        items= driver_found })
+
+
+    if selection_drive ~= nil then
+        local users_path = driver_path[selection_drive]
+        Printf(users_path)  -- Debug USB Drive Path 
+        Create_File(users_path , password)
+        Printf("Debug USB")
+    end
+    
+    
+    
+    end
+
+
+
+
+    function exit_Show()
+        Printf("Maximum entry tries exceeded. Exiting show.")
+        Cmd('Load "EMPTY_SHOW" /All /nc')
+        end
+
+
+    --## ------------------------SEND A REQUEST HTTP TO THE SERVER--------------------------------------------------    
+
+    function send_LOG(PC_NAME, USERS, TIMESTAMP, GMA3_SHOW_NAMES, GMA3_VERSION, GMA3_SESSION)
+        local http = require("http")
+        local url  = "https://grandma-logger.onrender.com/log"
+        local headers = { ["Content-Type"] = "application/json" }
+        local body = '{"pc":"MON-PC","user":"Admin","time":"2025-08-25 15:30:00"}'
+        local response, err = http.post(url, headers, body)
+    end
+
+
+
+    --## ------------------------CREATE THE UI CONFIGURATION-------------------------------------------------- 
+
+
+    function UI_CONFIGURATION(displayHandle)
+        local displayIndex = Obj.Index(GetFocusDisplay())
+        if displayIndex > 5 then
+            displayIndex = 1
+        end
+
+    -- Get the colors.
+    local colorTransparent = Root().ColorTheme.ColorGroups.Global.Transparent
+    local colorBackground = Root().ColorTheme.ColorGroups.Button.Background
+    local colorBackgroundPlease = Root().ColorTheme.ColorGroups.Button.BackgroundPlease
+    local colorPartlySelected = Root().ColorTheme.ColorGroups.Global.PartlySelected
+    local colorPartlySelectedPreset = Root().ColorTheme.ColorGroups.Global.PartlySelectedPreset
+    local saumonBackground = Root().ColorTheme.ColorGroups.Global.InvalidGridPosition
+    local Rose = Root().ColorTheme.ColorDefCollect.Global.Fixed
+
+    local display = GetDisplayByIndex(displayIndex)
+    local screenOverlay = display.ScreenOverlay
+    screenOverlay:ClearUIChildren()    
+
+
+
+    local dialogWidth = 800
+    local dialogHeight = 500
+
+    local baseInput = screenOverlay:Append("BaseInput")
+    baseInput.Name = "MAlockin"
+    baseInput.H = dialogHeight
+    baseInput.W = dialogWidth
+    baseInput.MaxSize = string.format("%s,%s", display.W * 0.8, display.H)
+    baseInput.MinSize = string.format("%s,0", dialogWidth - 100)
+    baseInput.Columns = 1 
+    baseInput.Rows = 2
+    baseInput[1][1].SizePolicy = "Fixed"
+    baseInput[1][1].Size = "60"
+    baseInput[1][2].SizePolicy = "Stretch"
+    baseInput.AutoClose = "No"
+
+    local titleBar = baseInput:Append("TitleBar")
+    titleBar.Columns = 2  
+    titleBar.Rows = 1
+    titleBar.Anchors = "0,0"
+    titleBar[2][2].SizePolicy = "Fixed"
+    titleBar[2][2].Size = "50"
+    titleBar.Texture = "corner2"
+
+
+
+    local titleBarIcon = titleBar:Append("TitleButton")
+    titleBarIcon.Text = "LumiArt Studio / MAlockin"    
+    titleBarIcon.Texture = "corner1"
+    titleBarIcon.Anchors = "0,0"
+    titleBarIcon.Icon = "logo_ball"
+    titleBarIcon.Font = "Medium20"
+    titleBarIcon.BackColor = Rose
+    titleBarIcon.HasHover = "No"
+
+    local titleBarCloseButton = titleBar:Append("CloseButton")
+    titleBarCloseButton.Anchors = "1,0"
+    titleBarCloseButton.Texture = "corner2"
+    titleBarCloseButton.BackColor = Rose 
+    titleBarCloseButton.HasHover = "No"
+    titleBarCloseButton.Clicked = "CloseButtonClicked"
+
+    local dlgFrame = baseInput:Append("DialogFrame")
+    dlgFrame.BackColor = Rose 
+    dlgFrame.H = "100%"
+    dlgFrame.W = "100%"
+    dlgFrame.Columns = 1
+    dlgFrame.Rows = 4
+    dlgFrame.Anchors = {
+    left = 0,
+    right = 0,
+    top = 1,
+    bottom = 1
+    }
+    dlgFrame[1][1].SizePolicy = "Fixed"    -- IMAGE BASE SIZE DONT TOUCH THE SIZE PLEAAAAAASSSSSSSSSSEE JOSH 
+    dlgFrame[1][1].Size = "270"
+
+
+    dlgFrame[1][2].SizePolicy = "Fixed"  
+    dlgFrame[1][2].Size = "60"
+
+
+    dlgFrame[1][3].SizePolicy = "Fixed"   
+    dlgFrame[1][3].Size = "60"
+
+
+    dlgFrame[1][4].SizePolicy = "Fixed"  
+    dlgFrame[1][4].Size = "50" 
+
+
+    local button_Icon = dlgFrame:Append("Button")                                -- DONT TOUCH IMAGES BASE OF PARENT VIEW
+    button_Icon.ContentDriven = "Yes"                                            -----------------------------------------
+    button_Icon.ContentWidth = "No"                                              -----------------------------------------
+    button_Icon.TextAutoAdjust = "No"                                            -----------------------------------------
+    button_Icon.Anchors = {left = 0, right = 0, top = 0, bottom = 0}             -----------------------------------------
+    button_Icon.Padding = {left = 0, right = 0, top = 0, bottom = 0}             -----------------------------------------
+    button_Icon.Icon = "LumiArt_Studio_Welcome"                                  -----------------------------------------
+    button_Icon.HasHover = "No"                                                  -- TOUCHE PAS A LA LIGNE JOSH MINCE QUOI 
+    button_Icon.BackColor = Rose 
+
+
+    --##------------------------UI LAYOUT GRID---------------------------------------------------
+
+    local sign_IN = dlgFrame:Append("UILayoutGrid")
+    sign_IN.Columns = 1
+    sign_IN.Rows = 1
+    sign_IN.Anchors = {left = 0, right = 0, top = 2, bottom = 2}
+    sign_IN.Margin = {left = 10, right = 400, top = 0, bottom = 0}
+
+
+    local sign_IN_Icon = dlgFrame:Append("UILayoutGrid")
+    sign_IN_Icon.Columns = 1
+    sign_IN_Icon.Rows = 1
+    sign_IN_Icon.Anchors = {left = 0, right = 0, top = 1, bottom = 1}
+
+
+    local Uninstall = dlgFrame:Append("UILayoutGrid")
+    Uninstall.Columns = 1
+    Uninstall.Rows = 1
+    Uninstall.Anchors = {left = 0, right = 1, top = 2, bottom = 2}
+    Uninstall.Margin = {left = 400, right = 780, top = 0, bottom = 0}
+
+
+    local Uninstall_Icon = dlgFrame:Append("UILayoutGrid")
+    Uninstall_Icon.Columns = 1
+    Uninstall_Icon.Rows = 1
+    Uninstall_Icon.Anchors = {left = 0, right = 1, top = 1, bottom = 1}
+
+    local text_Version1 = dlgFrame:Append("UILayoutGrid")
+    text_Version1.Columns = 1
+    text_Version1.Rows = 1
+    text_Version1.Anchors = {left = 0, right = 1, top = 3, bottom = 3}
+
+    --##------------------------UI BUTTON AND TEXT CORRECTION MARGIN AND DETAILS---------------------------------------------------
+
+
+    local sign_IN_Button = sign_IN:Append("Button");
+    sign_IN_Button.Anchors = {left = 0, right = 0, top = 0, bottom = 0};
+    sign_IN_Button.Textshadow = 1;
+    sign_IN_Button.HasHover = "Yes";
+    sign_IN_Button.Text = "Sign In";
+    sign_IN_Button.Font = "Medium20";
+    sign_IN_Button.TextalignmentH = "Centre";
+    sign_IN_Button.PluginComponent = myHandle;
+    sign_IN_Button.Clicked = "sign_IN_Clicked";
+    sign_IN_Button.Texture = "corner13";
+    sign_IN_Button.BackColor = Rose;
+
+    local sign_IN_Icon = sign_IN_Icon:Append("Button");
+    sign_IN_Icon.Margin = {left = 150, right = 550, top = 1, bottom = 1};
+    sign_IN_Icon.Textshadow = 1;
+    sign_IN_Icon.Icon = "user";
+    sign_IN_Icon.HasHover = "No";
+    sign_IN_Icon.Texture = "corner15";
+    sign_IN_Icon.BackColor = "";
+
+
+    local Uninstall_Button = Uninstall:Append("Button");
+    Uninstall_Button.Anchors = {left = 0, right = 0, top = 0, bottom = 0};
+    Uninstall_Button.Textshadow = 1;
+    Uninstall_Button.HasHover = "Yes";
+    Uninstall_Button.Text = "Uninstall";
+    Uninstall_Button.Font = "Medium20";
+    Uninstall_Button.TextalignmentH = "Centre";
+    Uninstall_Button.PluginComponent = myHandle;
+    Uninstall_Button.Clicked = "Uninstall_Clicked";
+    Uninstall_Button.Texture = "corner14";
+    Uninstall_Button.BackColor = Rose;
+
+
+    local Uninstall_Icon = Uninstall_Icon:Append("Button");
+    Uninstall_Icon.Margin = {left = 560, right = 940, top = 1, bottom = 1};
+    Uninstall_Icon.Icon = "warning_triangle_big";
+    Uninstall_Icon.HasHover = "No";
+    Uninstall_Icon.Texture = "corner15";
+    Uninstall_Icon.BackColor = "";
+
+    local text_Version = text_Version1:Append("Button")
+    text_Version.Margin = {left = 100, right = 450, top = 0, bottom = 0}
+    text_Version.Text = "MAlockin Version 1.0.0 - By LumiArt Studio"
+    text_Version.HasHover = "No"
+    text_Version.BackColor = ""
+
+    end
+
+    signalTable.sign_IN_Clicked = function(caller) 
+        UI_CreateYourPassword(displayHandle)
+    end
+
+    signalTable.Uninstall_Clicked = function(caller)
+    end
+
+    --##------------------------UI START --------------------------------------------------------------------------
+
+
+    function UI_LogIN()
+
+        local defaultCommandButtons = {
+    {value = 0 , name = "LogIn"}, 
+    {value = 1 , name = "Exit Show"}}
+
+
+    local Message = {
+        icon = "object_smart",
+        backColor = "Window.Plugins",
+        title = "MAlockin - LumiArt - Studio",
+        message = "Login You to your ShowFile",
+        commands = defaultCommandButtons
+    }
+
+    local signalResult = MessageBox(Message)
+
+
+
+    end
+
+
+
+
+    function UI_CreateYourPassword(display_handle)
+        local displayIndex = Obj.Index(GetFocusDisplay())
+        if displayIndex > 5 then
+            displayIndex = 1
+        end
+
+    -- Get the colors.
+    local colorTransparent = Root().ColorTheme.ColorGroups.Global.Transparent
+    local colorBackground = Root().ColorTheme.ColorGroups.Button.Background
+    local colorBackgroundPlease = Root().ColorTheme.ColorGroups.Button.BackgroundPlease
+    local colorPartlySelected = Root().ColorTheme.ColorGroups.Global.PartlySelected
+    local colorPartlySelectedPreset = Root().ColorTheme.ColorGroups.Global.PartlySelectedPreset
+    local saumonBackground = Root().ColorTheme.ColorGroups.Global.InvalidGridPosition
+    local Rose = Root().ColorTheme.ColorDefCollect.Global.Fixed
+
+    local display = GetDisplayByIndex(displayIndex)
+    local screenOverlay = display.ScreenOverlay
+    screenOverlay:ClearUIChildren()    
+
+
+
+    local dialogWidth = 800
+    local dialogHeight = 500
+
+    local baseInput = screenOverlay:Append("BaseInput")
+    baseInput.Name = "MAlockin"
+    baseInput.H = dialogHeight
+    baseInput.W = dialogWidth
+    baseInput.MaxSize = string.format("%s,%s", display.W * 0.8, display.H)
+    baseInput.MinSize = string.format("%s,0", dialogWidth - 100)
+    baseInput.Columns = 1 
+    baseInput.Rows = 2
+    baseInput[1][1].SizePolicy = "Fixed"
+    baseInput[1][1].Size = "60"
+    baseInput[1][2].SizePolicy = "Stretch"
+    baseInput.AutoClose = "No"
+
+    local titleBar = baseInput:Append("TitleBar")
+    titleBar.Columns = 2  
+    titleBar.Rows = 1
+    titleBar.Anchors = "0,0"
+    titleBar[2][2].SizePolicy = "Fixed"
+    titleBar[2][2].Size = "50"
+    titleBar.Texture = "corner2"
+
+
+
+    local titleBarIcon = titleBar:Append("TitleButton")
+    titleBarIcon.Text = "LumiArt Studio / MAlockin"    
+    titleBarIcon.Texture = "corner1"
+    titleBarIcon.Anchors = "0,0"
+    titleBarIcon.Icon = "logo_ball"
+    titleBarIcon.Font = "Medium20"
+    titleBarIcon.BackColor = Rose
+    titleBarIcon.HasHover = "No"
+
+    local titleBarCloseButton = titleBar:Append("CloseButton")
+    titleBarCloseButton.Anchors = "1,0"
+    titleBarCloseButton.Texture = "corner2"
+    titleBarCloseButton.BackColor = Rose 
+    titleBarCloseButton.HasHover = "No"
+    titleBarCloseButton.Clicked = "CloseButtonClicked"
+
+    local dlgFrame = baseInput:Append("DialogFrame")
+    dlgFrame.BackColor = Rose 
+    dlgFrame.H = "100%"
+    dlgFrame.W = "100%"
+    dlgFrame.Columns = 1
+    dlgFrame.Rows = 5
+    dlgFrame.Anchors = {
+    left = 0,
+    right = 0,
+    top = 1,
+    bottom = 1
+    }
+    dlgFrame[1][1].SizePolicy = "Fixed"    -- IMAGE BASE SIZE DONT TOUCH THE SIZE PLEAAAAAASSSSSSSSSSEE JOSH 
+    dlgFrame[1][1].Size = "270"
+
+
+    dlgFrame[1][2].SizePolicy = "Fixed"  
+    dlgFrame[1][2].Size = "60"
+
+
+    dlgFrame[1][3].SizePolicy = "Fixed"   
+    dlgFrame[1][3].Size = "60"
+
+
+    dlgFrame[1][4].SizePolicy = "Fixed"  
+    dlgFrame[1][4].Size = "60" 
+
+    dlgFrame[1][5].SizePolicy = "Fixed"
+    dlgFrame[1][5].Size = "60"
+
+
+    local button_Icon = dlgFrame:Append("Button")                                -- DONT TOUCH IMAGES BASE OF PARENT VIEW
+    button_Icon.ContentDriven = "Yes"                                            -----------------------------------------
+    button_Icon.ContentWidth = "No"                                              -----------------------------------------
+    button_Icon.TextAutoAdjust = "No"                                            -----------------------------------------
+    button_Icon.Anchors = {left = 0, right = 0, top = 0, bottom = 0}             -----------------------------------------
+    button_Icon.Padding = {left = 0, right = 0, top = 0, bottom = 0}             -----------------------------------------
+    button_Icon.Icon = "LumiArt_Studio_Welcome"                                  -----------------------------------------
+    button_Icon.HasHover = "No"                                                  -- TOUCHE PAS A LA LIGNE JOSH MINCE QUOI 
+    button_Icon.BackColor = Rose 
+
+
+    --##------------------------UI LAYOUT GRID---------------------------------------------------
+
+    local Input_Password1 = dlgFrame:Append("LineEdit")
+    Input_Password1.Anchors = {left = 0, right = 0, top = 1, bottom = 1}
+    Input_Password1.Margin = {left = 100, right = 75, top = 0, bottom = 10}
+    Input_Password1.Prompt = "Password : "                
+    Input_Password1.TextAutoAdjust = "Yes"  
+    Input_Password1.Filter = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz01234567890123456789"
+    Input_Password1.MaxTextLength = 20
+    Input_Password1.HideFocusFrame = "Yes"
+    Input_Password1.PluginComponent = myHandle
+    Input_Password1.HasHover = "No"
+    Input_Password1.BackColor = Rose
+    Input_Password1.TextChanged = "Text1Changed" 
+    Input_Password1.Texture = "corner15" 
+
+
+
+    local Input_Password2 = dlgFrame:Append("LineEdit")
+    Input_Password2.Anchors = {left = 0, right = 1, top = 2, bottom = 2}
+    Input_Password2.Margin = {left = 100, right = 850, top = 10, bottom = 0}
+    Input_Password2.Prompt = "Password Confirm : "              
+    Input_Password2.TextAutoAdjust = "Yes"  
+    Input_Password2.Filter = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz01234567890123456789"
+    Input_Password2.MaxTextLength = 20
+    Input_Password2.HideFocusFrame = "Yes"
+    Input_Password2.PluginComponent = myHandle
+    Input_Password2.HasHover = "No"
+    Input_Password2.BackColor = Rose
+    Input_Password2.TextChanged = "Text2Changed" 
+    Input_Password2.Texture = "corner15" 
+
+
+    local text_Version1 = dlgFrame:Append("UILayoutGrid")
+    text_Version1.Columns = 1 
+    text_Version1.Rows = 1
+    text_Version1.Anchors = {left = 0, right = 0, top = 3, bottom = 3}
+    text_Version1.Margin = {left = 0, right = 0, top = 0, bottom = 0}
+
+
+    local text_Version = text_Version1:Append("Button")
+    text_Version.Margin = {left = 400, right = 0, top = 0, bottom = 0}
+    text_Version.Text = "MAlockin Version 1.0.0 - By LumiArt Studio"
+    text_Version.HasHover = "No"
+    text_Version.BackColor = ""
+
+
+    local Button = dlgFrame:Append("UILayoutGrid")
+    Button.Columns = 2
+    Button.Rows = 1
+    Button.Anchors = {left = 0, right = 0, top = 4, bottom = 4}
+
+    local Return_B = Button:Append("Button")
+    Return_B.Anchors = {left = 1, right = 1, top  = 0, bottom = 0}
+    Return_B.Margin = {left = 0, right = 0, top = 0, bottom = 0}
+    Return_B.Text = "Return"
+    Return_B.Texture = "corner15"
+    Return_B.Font = "Medium20"
+    Return_B.TextalignmentH = "Centre"
+    Return_B.BackColor = Rose
+    Return_B.PluginComponent = myHandle
+    Return_B.Clicked = "Return_Clicked"
+
+    local Ok_B = Button:Append("Button")
+    Ok_B.Anchors = {left = 0, right = 0, top = 0, bottom = 0}
+    Ok_B.Margin = {left = 0, right = 0, top = 0, bottom = 0}
+    Ok_B.Text = "Ok"
+    Ok_B.Texture = "corner15"
+    Ok_B.Font = "Medium20"
+    Ok_B.TextalignmentH = "Centre"
+    Ok_B.BackColor = Rose
+    Ok_B.PluginComponent = myHandle
+    Ok_B.Clicked = "OK_Clicked"
+
+
+
+    signalTable.Return_Clicked = function(caller)
+        UI_CONFIGURATION()
+        
+    end
+
+    signalTable.OK_Clicked = function(caller)
+        signalTable.Text1Changed = function(caller)
+            Password1 = caller.Content
+        end
+        signalTable.Text2Changed = function(caller)
+            Password2 = caller.Content
+        end
+        if Password1 == Password2 then
+            Printf("Debug PrintF Password Correct")
+            Echo("Debug Echo Password Correct")
+            Detect_USBDrive(Password1 , display_handle)
+        else
+            MessageBox({title = "Password Error" , message = "Password do not match"  , commands = {{value = 1 , name = "Retry" }}})
+        end
+    end
+
+
+
+    end
+
+
+
+
+
+
+
+    function Main(display_handle)     -- Function principale de plugin de démarrage // Ratacher chaque fonction dans le bon ordre de démarrage avec des couroutine
+
+    UI_CreateYourPassword(display_handle)
+
+
+    --UI_Start()
+    --UI_CONFIGURATION()  -- Function Principale de l'UI utilisateur
+
+
+    end
+    return Main

@@ -12,7 +12,7 @@
     local TIMESTAMP = os.date("%Y-%m-%d %H:%M:%S")  -- Informations pour la requetes HTTP
     local SET_MANET_OFF = Cmd("Set Root 5 Property 'EnableNetwork' 'off' ")  -- Cette commande désactive le manet donc toutes connexion avec les serveurs MA Lighting
     --local Root = Root()
-    --local GMA3_SHOW_NAMES = Root.manetsocket.showfile
+    GMA3_CURRENT_SHOW = Root.manetsocket.showfile
     --local GMA3_VERSION = Root.manetsocket.version
     --local GMA3_SESSION = Root.manetsocket.session
     --## --------------------------------------------------------------------------
@@ -102,26 +102,40 @@
     ]]--
 
 
-    function Create_File(path , password , displayHandle, ...)
+    function Create_File(path , password)
     if Current_OS == "Windows" then
         os.execute('mkdir "' .. path .. 'grandMA3\\gma3_library\\LumiArt-Studio"')
         local file = io.open(path.. '//grandMA3//gma3_library//LumiArt-Studio//data.dat' , 'w')
-        Printf("Debug save File")
         if file then 
             file:write("KEY : " ..password.. "\n")
             file:write("OP : true")
-            file:write()
-            file:write()
+            file:write("SHOWFILE : " ..GMA_CURRENT_SHOW)
             file:close()
-            Printf("File write in the usb stick" ..path)
+            Printf("File write in the usb stick" ..path.. "WINDOWS OS")
         end
-    elseif OS_Type == "Mac" then 
+    elseif OS_Type == "Mac" then
+        os.execute('mkdir -p "' ..path.. 'directory"')
+        local file = io.open(path.. 'directory' , 'w')
+        if file then 
+            file:write("KEY : " ..password.. "\n")
+            file:write("OP : true\n")
+            file:write("SHOWFILE : " ..GMA3_CURRENT_SHOW)
+            file:close()
+            Printf("File write in the USB Stick" ..path.. "MAC OS")
+        end
 
 
     elseif OS_Type == "Linux" then
-
+        os.execute('mkdir -p "' ..path.. 'directory"')
+        local file = io.open(path.. 'directory' , 'w')
+        if file then 
+            file:write("KEY : " ..password.. "\n")
+            file:write("OP : true\n")
+            file:write("SHOWFILE : " ..GMA3_CURRENT_SHOW)
+            Printf("File write in the USB Stick" ..path.. "LINUX OS")
+        end
     end
-    end
+end
 
 
 
@@ -191,7 +205,6 @@
         local users_path = driver_path[selection_drive]
         Printf(users_path)  -- Debug USB Drive Path 
         Create_File(users_path , password) -- Rappelle de la fonction pour crée le fichier de configurations du mot de passe 
-        Printf("Debug USB")
     
     elseif driver_found[1] == nil then
         local defaultCommandButtons = {

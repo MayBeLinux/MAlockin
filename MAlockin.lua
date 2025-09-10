@@ -10,11 +10,12 @@
     local PC_NAME = os.getenv("COMPUTERNAME")  -- Informations pour la requetes HTTP
     local USERS = os.getenv("USERNAME")        -- Informations pour la requetes HTTP
     local TIMESTAMP = os.date("%Y-%m-%d %H:%M:%S")  -- Informations pour la requetes HTTP
+    --local ANOTHER_INFORMATION = 
     local SET_MANET_OFF = Cmd("Set Root 5 Property 'EnableNetwork' 'off' ")  -- Cette commande désactive le manet donc toutes connexion avec les serveurs MA Lighting
     --local Root = Root()
-    GMA3_CURRENT_SHOW = Root.manetsocket.showfile
-    --local GMA3_VERSION = Root.manetsocket.version
-    --local GMA3_SESSION = Root.manetsocket.session
+    --GMA3_CURRENT_SHOW = Root().manetsocket.showfile
+    --local GMA3_VERSION = Root().manetsocket.version
+    --local GMA3_SESSION = Root().manetsocket.session
     --## --------------------------------------------------------------------------
 
 
@@ -33,6 +34,7 @@
 
     function What_OS()
     local OS_Type = HostOS()
+    Current_OS = nil
     local path = nil
 
     if OS_Type == "Windows" then
@@ -49,7 +51,7 @@
 
         return OS_Type
     end
-    end
+end
 
     --## ------------------------CREATE XML FILE TO REFERENCE MY IMAGES IN .TGA--------------------------------------------------
 
@@ -101,7 +103,7 @@
 
     ]]--
 
-
+--##-------------------------------- CREATE FILE ------------------------------------------------------------------------
     function Create_File(path , password)
     if Current_OS == "Windows" then
         os.execute('mkdir "' .. path .. 'grandMA3\\gma3_library\\LumiArt-Studio"')
@@ -111,7 +113,7 @@
             file:write("OP : true")
             file:write("SHOWFILE : " ..GMA_CURRENT_SHOW)
             file:close()
-            Printf("File write in the usb stick" ..path.. "WINDOWS OS")
+            Printf("File write in the usb stick" ..path.. "WINDOWS OS") --DEBUG
         end
     elseif OS_Type == "Mac" then
         os.execute('mkdir -p "' ..path.. 'directory"')
@@ -121,10 +123,8 @@
             file:write("OP : true\n")
             file:write("SHOWFILE : " ..GMA3_CURRENT_SHOW)
             file:close()
-            Printf("File write in the USB Stick" ..path.. "MAC OS")
+            Printf("File write in the USB Stick" ..path.. "MAC OS") --DEBUG
         end
-
-
     elseif OS_Type == "Linux" then
         os.execute('mkdir -p "' ..path.. 'directory"')
         local file = io.open(path.. 'directory' , 'w')
@@ -132,23 +132,12 @@
             file:write("KEY : " ..password.. "\n")
             file:write("OP : true\n")
             file:write("SHOWFILE : " ..GMA3_CURRENT_SHOW)
-            Printf("File write in the USB Stick" ..path.. "LINUX OS")
+            Printf("File write in the USB Stick" ..path.. "LINUX OS") --DEBUG
         end
     end
 end
 
-
-
-
-
-
-
-
-
-
-
-
-    --## ------------------------ENTER PASSWORD TO AN FILE IN USB STICK--------------------------------------------------
+--## ------------------------ENTER PASSWORD TO AN FILE IN USB STICK--------------------------------------------------
 
 
     function Enter_Password()
@@ -179,7 +168,7 @@ end
     end
 
 
-    --## ------------------------SAVE FILE TO AN USB STICK--------------------------------------------------
+--## ------------------------SAVE FILE TO AN USB STICK--------------------------------------------------
 
 
     function Detect_USBDrive(password , displayHandle) -- Renvoie du Display Handle pour l'ouverture de la fenêtre pour les USB STICK 
@@ -422,14 +411,16 @@ end
     text_Version.HasHover = "No"
     text_Version.BackColor = ""
 
-    end
+
 
     signalTable.sign_IN_Clicked = function(caller) 
         UI_CreateYourPassword(displayHandle)
     end
 
     signalTable.Uninstall_Clicked = function(caller)
+        Printf("Debug Uninstall UI")
     end
+end
 
     --##------------------------UI START --------------------------------------------------------------------------
 
@@ -454,8 +445,6 @@ end
 
 
     end
-
-
 
 
     function UI_CreateYourPassword(display_handle)
@@ -641,16 +630,15 @@ end
 
     signalTable.Return_Clicked = function(caller)
         UI_MAIN()
-        
     end
-
     signalTable.OK_Clicked = function(caller)
         signalTable.Text1Changed = function(caller)
-            Password1 = caller.Content
-        
+            Password1 = caller.Conten
+            Printf(Password1)
         end
         signalTable.Text2Changed = function(caller)
             Password2 = caller.Content
+            Printf(Password2)
         end
         if Password1 == Password2 then
             Printf("Debug PrintF Password Correct")
@@ -661,18 +649,13 @@ end
             MessageBox({title = "Password Error" , message = "Password do not match"  , caller = display_handle, commands = {{value = 1 , name = "Retry" }}})
         end
     end
-
-
-
-    end
-
-
-
-
-
+end
 
 
     function Main(display_handle)     -- Function principale de plugin de démarrage // Ratacher chaque fonction dans le bon ordre de démarrage avec des couroutine
+    What_OS()
+    Password1 = nil
+    Password2 = nil
     UI_MAIN(display_handle)
     --UI_CreateYourPassword(display_handle)
 

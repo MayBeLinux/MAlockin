@@ -1,4 +1,4 @@
-    -- DISCLAIMER ABOUT THIS PLUGIN // The plugin use an internet connection to send an relative information in the server 
+    -- DISCLAIMER ABOUT THIS PLUGIN // The plugin use an internet connection to send an relative information in the server (PRIVATE SERVER)
     ------------------------------------------------------------------------------------
     -- Plugin Name : MAlockin
     -- Author : LumiArt - Studio 

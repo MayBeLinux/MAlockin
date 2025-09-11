@@ -654,8 +654,6 @@ end
 
     function Main(display_handle)     -- Function principale de plugin de démarrage // Ratacher chaque fonction dans le bon ordre de démarrage avec des couroutine
     What_OS()
-    Password1 = nil
-    Password2 = nil
     UI_MAIN(display_handle)
     --UI_CreateYourPassword(display_handle)
 

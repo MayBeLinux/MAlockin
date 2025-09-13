@@ -12,8 +12,6 @@
     local myHandle = select(4, ...)
     --## --------------------------------------------------------------------------
 
-
-
     function Create_PasswordVariables(PASSWORD)
      Cmd("SetGlobalVariable 'PASSKEY' " ..PASSWORD)
     end
@@ -21,8 +19,8 @@
 
     function Detect_PasswordExist(path)
         if CURRENT_OS == "Windows" then
-            local path
-
+            local file_path = path
+        end
     end
 
 

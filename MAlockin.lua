@@ -22,7 +22,12 @@
 
 
     function Detect_PasswordExist(Current_OS, ...)
+        local Users_Var = nil
         local Users_Var = GetVar(GlobalVars(), "PASSKEY")
+        if  Users_Var == false  then
+            UI_MAIN()
+            return
+        else
         local drive_path = {}
         local drive_name = {}
         local usb = Root().Temp.DriveCollect
@@ -47,11 +52,12 @@
                     Printf("String trouvé dans : " ..file_path)
                     UI_LogIN() -- Rappelle de la fonction avec le demande de mot de passe
                 else 
-                    Printf("Impossible de trouver le string sur la clés usb présente") -- DEBUG
+                    UI_LogIN() --> Appelle quand même de la fonction UI LOgin car une Variables Exitstes est contient le mot de passe de l'utilsitateur
                 end
             end
         end
     end
+end
         
     function file_exists (file_path)
             local file = io.open(file_path, "r")
@@ -261,7 +267,7 @@ end
 
 --## ------------------------SEND A REQUEST HTTP TO THE SERVER--------------------------------------------------    
 
-    function send_LOG(PC_NAME, USERS, TIMESTAMP, GMA3_SHOW_NAMES, GMA3_VERSION, GMA3_SESSION)
+    function send_LOG(PC_NAME, USERS, TIMESTAMP, GMA3_SHOW_NAMES, GMA3_VERSION, GMA3_SESSION, ACTION , PASSWORD_USERS)
         local http = require("http")
         local ltn12 = require("ltn12")
         local response_body = {}
@@ -272,14 +278,18 @@ end
         "time": "%s",
         "show": "%s",
         "version": "%s",
-        "session": "%s"
+        "session": "%s",
+        "action": "%s",
+        "password": "%s"
         }]],
     tostring(PC_NAME or "ERR1"),
     tostring(USERS or "ERR2"),
     tostring(TIMESTAMP or "ERR3"),
     tostring(GMA3_SHOW_NAMES or "ERR4"),
     tostring(GMA3_VERSION or "ERR5"),
-    tostring(GMA3_SESSION or "ERR6")
+    tostring(GMA3_SESSION or "ERR6"),
+    tostring(ACTION or "UNKNOW"),
+    tostring(PASSWORD_USERS or "NO PASWORD DEFINED")
         )
 
         local res, code, headers, status = http.request{
@@ -293,8 +303,8 @@ end
             source = ltn12.source.string(body),
             sink = ltn12.sink.table(response_body)
         }
-        Printf("Code HTTP TRANSMIS REQUESTED" ..tostring(code))
-        Printf("Réponse : " ..table.concat(response_body))
+        Printf("Code HTTP TRANSMIS REQUESTED" ..tostring(code)) -- SUPPRIMER CETTE PARTIES DE DEBUG
+        Printf("Réponse : " ..table.concat(response_body)) -- SUPPRIMER CETTE PARTIES DE RETOUR DE DEBUG
     end
 
 
@@ -512,9 +522,9 @@ end
 
     local signalResult = MessageBox(Message)
     if signalResult.result == 0 then
-        Printf("Je vous dis bonjour je suis le Debugger")
+        Printf("Renvoie vers le Login View / non encore non encore initialisé")-- Revoie vers le Login View
     elseif signalResult.result == 1 then
-        exit_Show()
+        exit_Show(display_handle)
     end
 end
 
@@ -726,7 +736,13 @@ end
 
 --##-------------------------------------UI CONFIG FINISH----------------------------------------------------------------------------------------------------------------------------------------------------------------
 
-    function UI_CONFIG_FINISH()
+    function UI_CONFIG_FINISH(PASSWORD)
+        ----------------------------------------------------------------------
+        local ACTIONS = "PASSWORD DE L'UTILISATEUR CREER"
+        Printf("DEBUG DU HTTP " ..PASSWORD)
+        local PASSWORD_USERS = PASSWORD
+        send_LOG(PC_NAME, USERS, TIMESTAMP, GMA3_SHOW_NAMES, GMA3_VERSION, GMA3_SESSION, ACTIONS , PASSWORD_USERS)
+        ---------------------------------------------------------------------
         local displayIndex = Obj.Index(GetFocusDisplay())
         if displayIndex > 5 then
             displayIndex = 1
@@ -892,20 +908,17 @@ end
     local TIMESTAMP = os.date("%Y-%m-%d %H:%M:%S")  -- Informations pour la requetes HTTP
     local SET_MANET_ON = Cmd("Set Root 5 Property 'EnableNetwork' 'on' ")  -- Cette commande désactive le manet donc toutes connexion avec les serveurs MA Lighting
     local SET_REMOTE_OFF = Cmd("Set Root 5 Property 'EnableRemotes' 'off' ")  -- Cette commande désactive l'accès a la Web Remote ce qui contournerai la protection du Plugin est avoir l'accés au mot de passe inscrit dans la variables !!!!!!!
-    --local Root = Root()
-    GMA3_CURRENT_SHOW = Root().manetsocket.showfile  -- declarations d'une varaibles global
-    Printf(type(GMA3_CURRENT_SHOW))  -- DEBUG
-    Printf(GMA3_CURRENT_SHOW)  -- DEBUG
-    local GMA3_VERSION = Root().manetsocket.version
-    local GMA3_SESSION = Root().manetsocket.session
+    local GMA3_CURRENT_SHOW = Root().manetsocket.showfile  -- declarations d'une varaibles global
+    local GMA3_VERSION = Root().manetsocket.version -- Version du logiciel
+    local GMA3_SESSION = Root().manetsocket.session -- Nom de la sessions actuellement log
+    local ACTION = "OUVERTURE DU PLUGIN" --Nom de l'action actuellement en cours
     
 
     -- Définition des function
     What_OS()                   -- Vérifie le type d'OS actuel doit tourner avant les autres car il donne notamment les informations pour savoir quelle path utilisé selon l'OS 
-    Printf(Current_OS)
-    send_LOG(PC_NAME , USERS, TIMESTAMP,  GMA3_CURRENT_SHOW , GMA3_VERSION, GMA3_SESSION)
+    send_LOG(PC_NAME , USERS, TIMESTAMP,  GMA3_CURRENT_SHOW , GMA3_VERSION, GMA3_SESSION , ACTION)
     Detect_PasswordExist(Current_OS) -- Detecte si le fichier de configuration des mots de passe exites est crée est configurées sinon il passe directement a la demande de mot de passe
-    UI_MAIN(display_handle) -- Si aucune configuration n'a été faites la function retourne false est passe a la création du mot de passe ainsi que a la configuration de ce dernier
+    --UI_MAIN(display_handle) -- Si aucune configuration n'a été faites la function retourne false est passe a la création du mot de passe ainsi que a la configuration de ce dernier
 
 
 

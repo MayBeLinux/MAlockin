@@ -1,26 +1,10 @@
-    -- DISCLAIMER ABOUT THIS PLUGIN // The plugin use an internet connection to send an relative information in the server 
+    -- DISCLAIMER ABOUT THIS PLUGIN // The plugin use an internet connection to send an relative information in the server (PRIVATE SERVER)
     ------------------------------------------------------------------------------------
     -- Plugin Name : MAlockin
     -- Author : LumiArt - Studio 
     -- Version : Git 1.2.0
     -- Requirements : https / smtp / os 
     ------------------------------------------------------------------------------------
-
-    --## VARIABLES PC CONFIGURATION ##-- 
-    local PC_NAME = os.getenv("COMPUTERNAME")  -- Informations pour la requetes HTTP
-    local USERS = os.getenv("USERNAME")        -- Informations pour la requetes HTTP
-    local TIMESTAMP = os.date("%Y-%m-%d %H:%M:%S")  -- Informations pour la requetes HTTP
-    --local ANOTHER_INFORMATION = 
-    local SET_MANET_OFF = Cmd("Set Root 5 Property 'EnableNetwork' 'off' ")  -- Cette commande désactive le manet donc toutes connexion avec les serveurs MA Lighting
-    --local Root = Root()
-    --GMA3_CURRENT_SHOW = Root().manetsocket.showfile
-    --local GMA3_VERSION = Root().manetsocket.version
-    --local GMA3_SESSION = Root().manetsocket.session
-    --## --------------------------------------------------------------------------
-
-
-
-
     --## VARIABLES DISPLAY HANDLE --##
     local pluginName = select(1, ...)
     local componentName = select(2, ...)
@@ -28,6 +12,18 @@
     local myHandle = select(4, ...)
     --## --------------------------------------------------------------------------
 
+
+
+    function Create_PasswordVariables(PASSWORD)
+     Cmd("SetGlobalVariable 'PASSKEY' " ..PASSWORD)
+    end
+
+
+    function Detect_PasswordExist(path)
+        if CURRENT_OS == "Windows" then
+            local path
+
+    end
 
 
     --## ------------------------WHAT IS THE OS TYPE--------------------------------------------------
@@ -110,10 +106,12 @@ end
         local file = io.open(path.. '//grandMA3//gma3_library//LumiArt-Studio//data.dat' , 'w')
         if file then 
             file:write("KEY : " ..password.. "\n")
-            file:write("OP : true")
-            file:write("SHOWFILE : " ..GMA_CURRENT_SHOW)
+            file:write("OP : true\n")
+            file:write("SHOWFILE : " ..GMA3_CURRENT_SHOW)
             file:close()
             Printf("File write in the usb stick" ..path.. "WINDOWS OS") --DEBUG
+            Create_PasswordVariables(password)
+            UI_CONFIG_FINISH()
         end
     elseif OS_Type == "Mac" then
         os.execute('mkdir -p "' ..path.. 'directory"')
@@ -124,6 +122,7 @@ end
             file:write("SHOWFILE : " ..GMA3_CURRENT_SHOW)
             file:close()
             Printf("File write in the USB Stick" ..path.. "MAC OS") --DEBUG
+            Create_PasswordVariables(password)
         end
     elseif OS_Type == "Linux" then
         os.execute('mkdir -p "' ..path.. 'directory"')
@@ -133,6 +132,7 @@ end
             file:write("OP : true\n")
             file:write("SHOWFILE : " ..GMA3_CURRENT_SHOW)
             Printf("File write in the USB Stick" ..path.. "LINUX OS") --DEBUG
+            Create_PasswordVariables(password)
         end
     end
 end
@@ -193,6 +193,7 @@ end
     if selection_drive ~= nil then
         local users_path = driver_path[selection_drive]
         Printf(users_path)  -- Debug USB Drive Path 
+        Printf(password)
         Create_File(users_path , password) -- Rappelle de la fonction pour crée le fichier de configurations du mot de passe 
     
     elseif driver_found[1] == nil then
@@ -446,7 +447,7 @@ end
 
     end
 
-
+--##-----------------------------UI CREATE YOUR PASSWORD ---------------------------------------------------------------------- 
     function UI_CreateYourPassword(display_handle)
         local displayIndex = Obj.Index(GetFocusDisplay())
         if displayIndex > 5 then
@@ -565,7 +566,8 @@ end
     Input_Password1.PluginComponent = myHandle
     Input_Password1.HasHover = "No"
     Input_Password1.BackColor = Rose
-    Input_Password1.TextChanged = "Text1Changed" 
+    Input_Password1.TextChanged = "Text1Changed"
+    signalTable.Text1Changed = function(caller) Password1 = caller.Content Printf(Password1) end
     Input_Password1.Texture = "corner15" 
 
 
@@ -581,7 +583,8 @@ end
     Input_Password2.PluginComponent = myHandle
     Input_Password2.HasHover = "No"
     Input_Password2.BackColor = Rose
-    Input_Password2.TextChanged = "Text2Changed" 
+    Input_Password2.TextChanged = "Text2Changed"
+    signalTable.Text2Changed = function(caller) Password2 = caller.Content Printf(Password2) end
     Input_Password2.Texture = "corner15" 
 
 
@@ -633,7 +636,7 @@ end
     end
     signalTable.OK_Clicked = function(caller)
         signalTable.Text1Changed = function(caller)
-            Password1 = caller.Conten
+            Password1 = caller.Content
             Printf(Password1)
         end
         signalTable.Text2Changed = function(caller)
@@ -641,26 +644,194 @@ end
             Printf(Password2)
         end
         if Password1 == Password2 then
-            Printf("Debug PrintF Password Correct")
-            Echo("Debug Echo Password Correct")
-            Detect_USBDrive(Password1 , display_handle)
+            Printf(tostring(Password2))
+            Detect_USBDrive(Password2 , display_handle)
             Printf("Debug ouverture de la vue USB Stick")
         else
             MessageBox({title = "Password Error" , message = "Password do not match"  , caller = display_handle, commands = {{value = 1 , name = "Retry" }}})
         end
     end
+end 
+
+--##-------------------------------------UI CONFIG FINISH----------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+    function UI_CONFIG_FINISH()
+        local displayIndex = Obj.Index(GetFocusDisplay())
+        if displayIndex > 5 then
+            displayIndex = 1
+        end
+
+    -- Get the colors.
+    local colorTransparent = Root().ColorTheme.ColorGroups.Global.Transparent
+    local colorBackground = Root().ColorTheme.ColorGroups.Button.Background
+    local colorBackgroundPlease = Root().ColorTheme.ColorGroups.Button.BackgroundPlease
+    local colorPartlySelected = Root().ColorTheme.ColorGroups.Global.PartlySelected
+    local colorPartlySelectedPreset = Root().ColorTheme.ColorGroups.Global.PartlySelectedPreset
+    local saumonBackground = Root().ColorTheme.ColorGroups.Global.InvalidGridPosition
+    local Rose = Root().ColorTheme.ColorDefCollect.Global.Fixed
+
+    local display = GetDisplayByIndex(displayIndex)
+    local screenOverlay = display.ScreenOverlay
+    screenOverlay:ClearUIChildren()    
+
+
+
+    local dialogWidth = 800
+    local dialogHeight = 500
+
+    local baseInput = screenOverlay:Append("BaseInput")
+    baseInput.Name = "MAlockin"
+    baseInput.H = dialogHeight
+    baseInput.W = dialogWidth
+    baseInput.MaxSize = string.format("%s,%s", display.W * 0.8, display.H)
+    baseInput.MinSize = string.format("%s,0", dialogWidth - 100)
+    baseInput.Columns = 1 
+    baseInput.Rows = 2
+    baseInput[1][1].SizePolicy = "Fixed"
+    baseInput[1][1].Size = "60"
+    baseInput[1][2].SizePolicy = "Stretch"
+    baseInput.AutoClose = "No"
+
+    local titleBar = baseInput:Append("TitleBar")
+    titleBar.Columns = 2  
+    titleBar.Rows = 1
+    titleBar.Anchors = "0,0"
+    titleBar[2][2].SizePolicy = "Fixed"
+    titleBar[2][2].Size = "50"
+    titleBar.Texture = "corner2"
+
+
+
+    local titleBarIcon = titleBar:Append("TitleButton")
+    titleBarIcon.Text = "CONFIGURATION FINISH / MAlockin"    
+    titleBarIcon.Texture = "corner1"
+    titleBarIcon.Anchors = "0,0"
+    titleBarIcon.Icon = "logo_ball"
+    titleBarIcon.Font = "Medium20"
+    titleBarIcon.BackColor = Rose
+    titleBarIcon.HasHover = "No"
+
+    local titleBarCloseButton = titleBar:Append("CloseButton")
+    titleBarCloseButton.Anchors = "1,0"
+    titleBarCloseButton.Texture = "corner2"
+    titleBarCloseButton.BackColor = Rose 
+    titleBarCloseButton.HasHover = "No"
+    titleBarCloseButton.Clicked = "CloseButtonClicked"
+
+    local dlgFrame = baseInput:Append("DialogFrame")
+    dlgFrame.BackColor = Rose 
+    dlgFrame.H = "100%"
+    dlgFrame.W = "100%"
+    dlgFrame.Columns = 1
+    dlgFrame.Rows = 5
+    dlgFrame.Anchors = {
+    left = 0,
+    right = 0,
+    top = 1,
+    bottom = 1
+    }
+    dlgFrame[1][1].SizePolicy = "Fixed"    -- IMAGE BASE SIZE DONT TOUCH THE SIZE PLEAAAAAASSSSSSSSSSEE JOSH 
+    dlgFrame[1][1].Size = "300"
+
+
+    dlgFrame[1][2].SizePolicy = "Fixed"
+    dlgFrame[1][2].Size = "5"
+
+
+    dlgFrame[1][3].SizePolicy = "Fixed"
+    dlgFrame[1][3].Size = "5"
+
+
+    dlgFrame[1][4].SizePolicy = "Fixed"
+    dlgFrame[1][4].Size = "60"
+
+    dlgFrame[1][5].SizePolicy = "Fixed"
+    dlgFrame[1][5].Size = "60"
+
+
+    local button_Icon = dlgFrame:Append("Button")                                -- DONT TOUCH IMAGES BASE OF PARENT VIEW
+    button_Icon.ContentDriven = "Yes"                                            -----------------------------------------
+    button_Icon.ContentWidth = "No"                                              -----------------------------------------
+    button_Icon.TextAutoAdjust = "No"                                            -----------------------------------------
+    button_Icon.Anchors = {left = 0, right = 0, top = 0, bottom = 0}             -----------------------------------------
+    button_Icon.Padding = {left = 0, right = 0, top = 0, bottom = 0}             -----------------------------------------
+    button_Icon.Icon = "LumiArt_Studio_Welcome"                                  -----------------------------------------
+    button_Icon.HasHover = "No"                                                  -- TOUCHE PAS A LA LIGNE JOSH MINCE QUOI 
+    button_Icon.BackColor = Rose 
+
+
+    --##------------------------UI LAYOUT GRID---------------------------------------------------
+
+
+    local text_Version1 = dlgFrame:Append("UILayoutGrid")
+    text_Version1.Columns = 1 
+    text_Version1.Rows = 1
+    text_Version1.Anchors = {left = 0, right = 0, top = 4, bottom = 4}
+    text_Version1.Margin = {left = 0, right = 0, top = 0, bottom = 0}
+
+
+    local text_Version = text_Version1:Append("Button")
+    text_Version.Margin = {left = 400, right = 0, top = 0, bottom = 0}
+    text_Version.Text = "MAlockin Version 1.0.0 - By LumiArt Studio"
+    text_Version.HasHover = "No"
+    text_Version.BackColor = ""
+
+
+    local Button = dlgFrame:Append("UILayoutGrid")
+    Button.Columns = 1
+    Button.Rows = 1
+    Button.Anchors = {left = 0, right = 0, top = 3, bottom = 3}
+
+
+
+    local Ok_B = Button:Append("Button")
+    Ok_B.Anchors = {left = 0, right = 0, top = 0, bottom = 0}
+    Ok_B.Margin = {left = 100, right = 100, top = 0, bottom = 0}
+    Ok_B.Text = "Let's Go !"
+    Ok_B.Texture = "corner15"
+    Ok_B.Font = "Medium20"
+    Ok_B.TextalignmentH = "Centre"
+    Ok_B.BackColor = Rose
+    Ok_B.PluginComponent = myHandle
+    Ok_B.Clicked = "Ok_Finish"
+end
+
+signalTable.Ok_Finish = function(caller)
+    local displayIndex = Obj.Index(GetFocusDisplay())
+        if displayIndex > 5 then
+            displayIndex = 1
+        end
+    local display = GetDisplayByIndex(displayIndex)
+    local screenOverlay = display.ScreenOverlay
+    screenOverlay:ClearUIChildren()
+    Cmd("Set Root 5 Property 'EnableRemotes' 'on' ")
+    Printf("MAlockin was finish")
+
 end
 
 
+
+
+
     function Main(display_handle)     -- Function principale de plugin de démarrage // Ratacher chaque fonction dans le bon ordre de démarrage avec des couroutine
+   
+--## VARIABLES PC CONFIGURATION ##-- 
+    local PC_NAME = os.getenv("COMPUTERNAME")  -- Informations pour la requetes HTTP
+    local USERS = os.getenv("USERNAME")        -- Informations pour la requetes HTTP
+    local TIMESTAMP = os.date("%Y-%m-%d %H:%M:%S")  -- Informations pour la requetes HTTP
+    --local ANOTHER_INFORMATION = 
+    local SET_MANET_ON = Cmd("Set Root 5 Property 'EnableNetwork' 'on' ")  -- Cette commande désactive le manet donc toutes connexion avec les serveurs MA Lighting
+    local SET_REMOTE_OFF = Cmd("Set Root 5 Property 'EnableRemotes' 'off' ")  -- Cette commande désactive l'accès a la Web Remote ce qui contournerai la protection du Plugin est avoir l'accés au mot de passe inscrit dans la variables !!!!!!!
+    --local Root = Root()
+    GMA3_CURRENT_SHOW = Root().manetsocket.showfile  -- declarations d'une varaibles global
+    Printf(type(GMA3_CURRENT_SHOW))  -- DEBUG
+    Printf(GMA3_CURRENT_SHOW)  -- DEBUG
+    local GMA3_VERSION = Root().manetsocket.version
+    local GMA3_SESSION = Root().manetsocket.session
+    
     What_OS()
-    Password1 = nil
-    Password2 = nil
     UI_MAIN(display_handle)
-    --UI_CreateYourPassword(display_handle)
 
-
-    --UI_Start()
 
 
     end

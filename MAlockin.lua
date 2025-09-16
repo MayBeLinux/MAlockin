@@ -2,7 +2,7 @@
     ------------------------------------------------------------------------------------
     -- Plugin Name : MAlockin
     -- Author : LumiArt - Studio 
-    -- Version : Git 1.2.0
+    -- Version : Git 2.2.0
     -- Requirements : https / smtp / os 
     ------------------------------------------------------------------------------------
     --## VARIABLES DISPLAY HANDLE --##

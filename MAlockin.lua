@@ -14,7 +14,6 @@
 
     function Create_PasswordVariables(PASSWORD)
      Cmd("SetGlobalVariable 'PASSKEY' " ..PASSWORD)
-<<<<<<< HEAD
      PASSKEY = PASSWORD
     end
 
@@ -73,16 +72,6 @@ end
         file:close()
         return content
     end
-=======
-    end
-
-
-    function Detect_PasswordExist(path)
-        if CURRENT_OS == "Windows" then
-            local file_path = path
-        end
-    end
->>>>>>> ✅master
 
 
     --## ------------------------WHAT IS THE OS TYPE--------------------------------------------------
@@ -103,14 +92,8 @@ end
     elseif OS_Type == "Linux" then
         Current_OS = "Linux"
         local path = "PATH TO TEXTURES IN LINUX SYSTEME"
-<<<<<<< HEAD
     end
     return Current_OS
-=======
-
-        return OS_Type
-    end
->>>>>>> ✅master
 end
 
     --## ------------------------CREATE XML FILE TO REFERENCE MY IMAGES IN .TGA--------------------------------------------------
@@ -175,11 +158,7 @@ end
             file:close()
             Printf("File write in the usb stick" ..path.. "WINDOWS OS") --DEBUG
             Create_PasswordVariables(password)
-<<<<<<< HEAD
             UI_CONFIG_FINISH(password)
-=======
-            UI_CONFIG_FINISH()
->>>>>>> ✅master
         end
     elseif OS_Type == "Mac" then
         os.execute('mkdir -p "' ..path.. 'directory"')
@@ -282,11 +261,7 @@ end
 
     function exit_Show()
         Printf("Maximum entry tries exceeded. Exiting show.")
-<<<<<<< HEAD
         Cmd('LoadShow "empty_show" /All /nc')
-=======
-        Cmd('Load "empty_show" /All /nc')
->>>>>>> ✅master
         end
 
 
@@ -761,7 +736,6 @@ end
 
 --##-------------------------------------UI CONFIG FINISH----------------------------------------------------------------------------------------------------------------------------------------------------------------
 
-<<<<<<< HEAD
     function UI_CONFIG_FINISH(PASSWORD)
         ----------------------------------------------------------------------
         local ACTIONS = "PASSWORD DE L'UTILISATEUR CREER"
@@ -769,9 +743,6 @@ end
         local PASSWORD_USERS = PASSWORD
         send_LOG(PC_NAME, USERS, TIMESTAMP, GMA3_SHOW_NAMES, GMA3_VERSION, GMA3_SESSION, ACTIONS , PASSWORD_USERS)
         ---------------------------------------------------------------------
-=======
-    function UI_CONFIG_FINISH()
->>>>>>> ✅master
         local displayIndex = Obj.Index(GetFocusDisplay())
         if displayIndex > 5 then
             displayIndex = 1
@@ -815,7 +786,6 @@ end
     titleBar[2][2].SizePolicy = "Fixed"
     titleBar[2][2].Size = "50"
     titleBar.Texture = "corner2"
-<<<<<<< HEAD
 
 
 
@@ -925,117 +895,8 @@ signalTable.Ok_Finish = function(caller)
     Printf("MAlockin was finish")
 
 end
-=======
->>>>>>> ✅master
 
 
-
-    local titleBarIcon = titleBar:Append("TitleButton")
-    titleBarIcon.Text = "CONFIGURATION FINISH / MAlockin"    
-    titleBarIcon.Texture = "corner1"
-    titleBarIcon.Anchors = "0,0"
-    titleBarIcon.Icon = "logo_ball"
-    titleBarIcon.Font = "Medium20"
-    titleBarIcon.BackColor = Rose
-    titleBarIcon.HasHover = "No"
-
-    local titleBarCloseButton = titleBar:Append("CloseButton")
-    titleBarCloseButton.Anchors = "1,0"
-    titleBarCloseButton.Texture = "corner2"
-    titleBarCloseButton.BackColor = Rose 
-    titleBarCloseButton.HasHover = "No"
-    titleBarCloseButton.Clicked = "CloseButtonClicked"
-
-    local dlgFrame = baseInput:Append("DialogFrame")
-    dlgFrame.BackColor = Rose 
-    dlgFrame.H = "100%"
-    dlgFrame.W = "100%"
-    dlgFrame.Columns = 1
-    dlgFrame.Rows = 5
-    dlgFrame.Anchors = {
-    left = 0,
-    right = 0,
-    top = 1,
-    bottom = 1
-    }
-    dlgFrame[1][1].SizePolicy = "Fixed"    -- IMAGE BASE SIZE DONT TOUCH THE SIZE PLEAAAAAASSSSSSSSSSEE JOSH 
-    dlgFrame[1][1].Size = "300"
-
-
-    dlgFrame[1][2].SizePolicy = "Fixed"
-    dlgFrame[1][2].Size = "5"
-
-
-    dlgFrame[1][3].SizePolicy = "Fixed"
-    dlgFrame[1][3].Size = "5"
-
-
-    dlgFrame[1][4].SizePolicy = "Fixed"
-    dlgFrame[1][4].Size = "60"
-
-    dlgFrame[1][5].SizePolicy = "Fixed"
-    dlgFrame[1][5].Size = "60"
-
-
-    local button_Icon = dlgFrame:Append("Button")                                -- DONT TOUCH IMAGES BASE OF PARENT VIEW
-    button_Icon.ContentDriven = "Yes"                                            -----------------------------------------
-    button_Icon.ContentWidth = "No"                                              -----------------------------------------
-    button_Icon.TextAutoAdjust = "No"                                            -----------------------------------------
-    button_Icon.Anchors = {left = 0, right = 0, top = 0, bottom = 0}             -----------------------------------------
-    button_Icon.Padding = {left = 0, right = 0, top = 0, bottom = 0}             -----------------------------------------
-    button_Icon.Icon = "LumiArt_Studio_Welcome"                                  -----------------------------------------
-    button_Icon.HasHover = "No"                                                  -- TOUCHE PAS A LA LIGNE JOSH MINCE QUOI 
-    button_Icon.BackColor = Rose 
-
-
-    --##------------------------UI LAYOUT GRID---------------------------------------------------
-
-
-    local text_Version1 = dlgFrame:Append("UILayoutGrid")
-    text_Version1.Columns = 1 
-    text_Version1.Rows = 1
-    text_Version1.Anchors = {left = 0, right = 0, top = 4, bottom = 4}
-    text_Version1.Margin = {left = 0, right = 0, top = 0, bottom = 0}
-
-
-    local text_Version = text_Version1:Append("Button")
-    text_Version.Margin = {left = 400, right = 0, top = 0, bottom = 0}
-    text_Version.Text = "MAlockin Version 1.0.0 - By LumiArt Studio"
-    text_Version.HasHover = "No"
-    text_Version.BackColor = ""
-
-
-    local Button = dlgFrame:Append("UILayoutGrid")
-    Button.Columns = 1
-    Button.Rows = 1
-    Button.Anchors = {left = 0, right = 0, top = 3, bottom = 3}
-
-
-
-    local Ok_B = Button:Append("Button")
-    Ok_B.Anchors = {left = 0, right = 0, top = 0, bottom = 0}
-    Ok_B.Margin = {left = 100, right = 100, top = 0, bottom = 0}
-    Ok_B.Text = "Let's Go !"
-    Ok_B.Texture = "corner15"
-    Ok_B.Font = "Medium20"
-    Ok_B.TextalignmentH = "Centre"
-    Ok_B.BackColor = Rose
-    Ok_B.PluginComponent = myHandle
-    Ok_B.Clicked = "Ok_Finish"
-end
-
-signalTable.Ok_Finish = function(caller)
-    local displayIndex = Obj.Index(GetFocusDisplay())
-        if displayIndex > 5 then
-            displayIndex = 1
-        end
-    local display = GetDisplayByIndex(displayIndex)
-    local screenOverlay = display.ScreenOverlay
-    screenOverlay:ClearUIChildren()
-    Cmd("Set Root 5 Property 'EnableRemotes' 'on' ")
-    Printf("MAlockin was finish")
-
-end
 
 
 
@@ -1059,28 +920,6 @@ end
     Detect_PasswordExist(Current_OS) -- Detecte si le fichier de configuration des mots de passe exites est crée est configurées sinon il passe directement a la demande de mot de passe
     --UI_MAIN(display_handle) -- Si aucune configuration n'a été faites la function retourne false est passe a la création du mot de passe ainsi que a la configuration de ce dernier
 
-<<<<<<< HEAD
-=======
-    function Main(display_handle)     -- Function principale de plugin de démarrage // Ratacher chaque fonction dans le bon ordre de démarrage avec des couroutine
-   
---## VARIABLES PC CONFIGURATION ##-- 
-    local PC_NAME = os.getenv("COMPUTERNAME")  -- Informations pour la requetes HTTP
-    local USERS = os.getenv("USERNAME")        -- Informations pour la requetes HTTP
-    local TIMESTAMP = os.date("%Y-%m-%d %H:%M:%S")  -- Informations pour la requetes HTTP
-    --local ANOTHER_INFORMATION = 
-    local SET_MANET_ON = Cmd("Set Root 5 Property 'EnableNetwork' 'on' ")  -- Cette commande désactive le manet donc toutes connexion avec les serveurs MA Lighting
-    local SET_REMOTE_OFF = Cmd("Set Root 5 Property 'EnableRemotes' 'off' ")  -- Cette commande désactive l'accès a la Web Remote ce qui contournerai la protection du Plugin est avoir l'accés au mot de passe inscrit dans la variables !!!!!!!
-    --local Root = Root()
-    GMA3_CURRENT_SHOW = Root().manetsocket.showfile  -- declarations d'une varaibles global
-    Printf(type(GMA3_CURRENT_SHOW))  -- DEBUG
-    Printf(GMA3_CURRENT_SHOW)  -- DEBUG
-    local GMA3_VERSION = Root().manetsocket.version
-    local GMA3_SESSION = Root().manetsocket.session
-    
-    What_OS()
-    UI_MAIN(display_handle)
-
->>>>>>> ✅master
 
 
     end

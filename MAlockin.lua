@@ -24,10 +24,9 @@
     function Detect_PasswordExist(Current_OS, ...)
         local Users_Var = nil
         local Users_Var = GetVar(GlobalVars(), "PASSKEY")
-        if  Users_Var == false  then
-            UI_MAIN()
-            return
-        else
+        
+        
+
         local drive_path = {}
         local drive_name = {}
         local usb = Root().Temp.DriveCollect
@@ -40,24 +39,29 @@
         end
 
     
-        if Current_OS == "Windows" then
+        if Current_OS == "Windows" or Current_OS == "Mac" or Current_OS == "Linux" then
             for _, v in ipairs(drive_path) do
-            Printf(v)
+            Printf(v) --DEBUG ITERATION TABLES
             end
             local file_path = drive_path[1] .. "//grandMA3//gma3_library//LumiArt-Studio//data.dat"
-            if file_exists(file_path) then
-                local content = read_file(file_path)
-                Printf(Users_Var) -- DEBUG
-                if content and string.find(content, Users_Var, 7, true) then
-                    Printf("String trouvé dans : " ..file_path)
-                    UI_LogIN() -- Rappelle de la fonction avec le demande de mot de passe
-                else 
-                    UI_LogIN() --> Appelle quand même de la fonction UI LOgin car une Variables Exitstes est contient le mot de passe de l'utilsitateur
-                end
-            end
+                    if file_exists(file_path) then
+                        local content = read_file(file_path)
+                        if content and string.find(content, Users_Var, 7, true) then
+                        Printf(Users_Var) -- DEBUG
         end
+
+                    if Users_Var == true then
+                        UI_LogIN(Users_Var)
+                        Printf("Appelle de la vue UI LOGIN CAR USERS_VAR TROUVE DANS LE SHOW ACTUELLE BRAVO JOSH")
+               
+                     elseif Users_Var == false then
+                        UI_MAIN(display_handle) -- Ajouter e passer le display handle pour ouvrir la fenetre
+                     end
+                    end
+                end
     end
-end
+                     
+                        
         
     function file_exists (file_path)
             local file = io.open(file_path, "r")

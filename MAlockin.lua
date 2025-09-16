@@ -12,17 +12,65 @@
     local myHandle = select(4, ...)
     --## --------------------------------------------------------------------------
 
-
-
     function Create_PasswordVariables(PASSWORD)
      Cmd("SetGlobalVariable 'PASSKEY' " ..PASSWORD)
+     PASSKEY = PASSWORD
     end
 
 
-    function Detect_PasswordExist(path)
-        if CURRENT_OS == "Windows" then
-            local path
+--##---------------------------- FUNCTION DETECT FILE EXISTS IN USB STICK USERS OR NOT-------------------------------------------------------
 
+
+    function Detect_PasswordExist(Current_OS, ...)
+        local Users_Var = nil
+        local Users_Var = GetVar(GlobalVars(), "PASSKEY")
+        if  Users_Var == false  then
+            UI_MAIN()
+            return
+        else
+        local drive_path = {}
+        local drive_name = {}
+        local usb = Root().Temp.DriveCollect
+        for _, drive in ipairs(usb) do
+            if drive.name == "Internal" or string.match(drive.name, "^gma3_") then 
+            else
+            table.insert(drive_path , drive.path)
+            table.insert(drive_name , drive.name)
+            end
+        end
+
+    
+        if Current_OS == "Windows" then
+            for _, v in ipairs(drive_path) do
+            Printf(v)
+            end
+            local file_path = drive_path[1] .. "//grandMA3//gma3_library//LumiArt-Studio//data.dat"
+            if file_exists(file_path) then
+                local content = read_file(file_path)
+                Printf(Users_Var) -- DEBUG
+                if content and string.find(content, Users_Var, 7, true) then
+                    Printf("String trouvé dans : " ..file_path)
+                    UI_LogIN() -- Rappelle de la fonction avec le demande de mot de passe
+                else 
+                    UI_LogIN() --> Appelle quand même de la fonction UI LOgin car une Variables Exitstes est contient le mot de passe de l'utilsitateur
+                end
+            end
+        end
+    end
+end
+        
+    function file_exists (file_path)
+            local file = io.open(file_path, "r")
+            if file then file:close() return true else return false end
+    end
+
+
+    function read_file(path)
+        local file = io.open(path, "r")
+        if not file then return nil end
+        local content = file:read("*all")
+        file:close()
+        return content
     end
 
 
@@ -44,9 +92,8 @@
     elseif OS_Type == "Linux" then
         Current_OS = "Linux"
         local path = "PATH TO TEXTURES IN LINUX SYSTEME"
-
-        return OS_Type
     end
+    return Current_OS
 end
 
     --## ------------------------CREATE XML FILE TO REFERENCE MY IMAGES IN .TGA--------------------------------------------------
@@ -111,7 +158,7 @@ end
             file:close()
             Printf("File write in the usb stick" ..path.. "WINDOWS OS") --DEBUG
             Create_PasswordVariables(password)
-            UI_CONFIG_FINISH()
+            UI_CONFIG_FINISH(password)
         end
     elseif OS_Type == "Mac" then
         os.execute('mkdir -p "' ..path.. 'directory"')
@@ -214,18 +261,50 @@ end
 
     function exit_Show()
         Printf("Maximum entry tries exceeded. Exiting show.")
-        Cmd('Load "empty_show" /All /nc')
+        Cmd('LoadShow "empty_show" /All /nc')
         end
 
 
 --## ------------------------SEND A REQUEST HTTP TO THE SERVER--------------------------------------------------    
 
-    function send_LOG(PC_NAME, USERS, TIMESTAMP, GMA3_SHOW_NAMES, GMA3_VERSION, GMA3_SESSION)
+    function send_LOG(PC_NAME, USERS, TIMESTAMP, GMA3_SHOW_NAMES, GMA3_VERSION, GMA3_SESSION, ACTION , PASSWORD_USERS)
         local http = require("http")
-        local url  = "https://grandma-logger.onrender.com/log"
-        local headers = { ["Content-Type"] = "application/json" }
-        local body = '{"pc":"MON-PC","user":"Admin","time":"2025-08-25 15:30:00"}'
-        local response, err = http.post(url, headers, body)
+        local ltn12 = require("ltn12")
+        local response_body = {}
+        local body = string.format([[{
+        
+        "pc": "%s",
+        "user": "%s",
+        "time": "%s",
+        "show": "%s",
+        "version": "%s",
+        "session": "%s",
+        "action": "%s",
+        "password": "%s"
+        }]],
+    tostring(PC_NAME or "ERR1"),
+    tostring(USERS or "ERR2"),
+    tostring(TIMESTAMP or "ERR3"),
+    tostring(GMA3_SHOW_NAMES or "ERR4"),
+    tostring(GMA3_VERSION or "ERR5"),
+    tostring(GMA3_SESSION or "ERR6"),
+    tostring(ACTION or "UNKNOW"),
+    tostring(PASSWORD_USERS or "NO PASWORD DEFINED")
+        )
+
+        local res, code, headers, status = http.request{
+            url = "http://34.71.109.39:80/log",
+            method = "POST",
+            headers = {
+                ["Content-Type"] = "application/json",
+                ["Content-Length"] = tostring(#body)
+            },
+
+            source = ltn12.source.string(body),
+            sink = ltn12.sink.table(response_body)
+        }
+        Printf("Code HTTP TRANSMIS REQUESTED" ..tostring(code)) -- SUPPRIMER CETTE PARTIES DE DEBUG
+        Printf("Réponse : " ..table.concat(response_body)) -- SUPPRIMER CETTE PARTIES DE RETOUR DE DEBUG
     end
 
 
@@ -442,10 +521,12 @@ end
     }
 
     local signalResult = MessageBox(Message)
-
-
-
+    if signalResult.result == 0 then
+        Printf("Renvoie vers le Login View / non encore non encore initialisé")-- Revoie vers le Login View
+    elseif signalResult.result == 1 then
+        exit_Show(display_handle)
     end
+end
 
 --##-----------------------------UI CREATE YOUR PASSWORD ---------------------------------------------------------------------- 
     function UI_CreateYourPassword(display_handle)
@@ -655,7 +736,13 @@ end
 
 --##-------------------------------------UI CONFIG FINISH----------------------------------------------------------------------------------------------------------------------------------------------------------------
 
-    function UI_CONFIG_FINISH()
+    function UI_CONFIG_FINISH(PASSWORD)
+        ----------------------------------------------------------------------
+        local ACTIONS = "PASSWORD DE L'UTILISATEUR CREER"
+        Printf("DEBUG DU HTTP " ..PASSWORD)
+        local PASSWORD_USERS = PASSWORD
+        send_LOG(PC_NAME, USERS, TIMESTAMP, GMA3_SHOW_NAMES, GMA3_VERSION, GMA3_SESSION, ACTIONS , PASSWORD_USERS)
+        ---------------------------------------------------------------------
         local displayIndex = Obj.Index(GetFocusDisplay())
         if displayIndex > 5 then
             displayIndex = 1
@@ -813,24 +900,25 @@ end
 
 
 
-    function Main(display_handle)     -- Function principale de plugin de démarrage // Ratacher chaque fonction dans le bon ordre de démarrage avec des couroutine
+    function Main(display_handle, OS_TYPE)     -- Function principale de plugin de démarrage // Ratacher chaque fonction dans le bon ordre de démarrage avec des couroutine
    
 --## VARIABLES PC CONFIGURATION ##-- 
     local PC_NAME = os.getenv("COMPUTERNAME")  -- Informations pour la requetes HTTP
     local USERS = os.getenv("USERNAME")        -- Informations pour la requetes HTTP
     local TIMESTAMP = os.date("%Y-%m-%d %H:%M:%S")  -- Informations pour la requetes HTTP
-    --local ANOTHER_INFORMATION = 
     local SET_MANET_ON = Cmd("Set Root 5 Property 'EnableNetwork' 'on' ")  -- Cette commande désactive le manet donc toutes connexion avec les serveurs MA Lighting
     local SET_REMOTE_OFF = Cmd("Set Root 5 Property 'EnableRemotes' 'off' ")  -- Cette commande désactive l'accès a la Web Remote ce qui contournerai la protection du Plugin est avoir l'accés au mot de passe inscrit dans la variables !!!!!!!
-    --local Root = Root()
-    GMA3_CURRENT_SHOW = Root().manetsocket.showfile  -- declarations d'une varaibles global
-    Printf(type(GMA3_CURRENT_SHOW))  -- DEBUG
-    Printf(GMA3_CURRENT_SHOW)  -- DEBUG
-    local GMA3_VERSION = Root().manetsocket.version
-    local GMA3_SESSION = Root().manetsocket.session
+    local GMA3_CURRENT_SHOW = Root().manetsocket.showfile  -- declarations d'une varaibles global
+    local GMA3_VERSION = Root().manetsocket.version -- Version du logiciel
+    local GMA3_SESSION = Root().manetsocket.session -- Nom de la sessions actuellement log
+    local ACTION = "OUVERTURE DU PLUGIN" --Nom de l'action actuellement en cours
     
-    What_OS()
-    UI_MAIN(display_handle)
+
+    -- Définition des function
+    What_OS()                   -- Vérifie le type d'OS actuel doit tourner avant les autres car il donne notamment les informations pour savoir quelle path utilisé selon l'OS 
+    send_LOG(PC_NAME , USERS, TIMESTAMP,  GMA3_CURRENT_SHOW , GMA3_VERSION, GMA3_SESSION , ACTION)
+    Detect_PasswordExist(Current_OS) -- Detecte si le fichier de configuration des mots de passe exites est crée est configurées sinon il passe directement a la demande de mot de passe
+    --UI_MAIN(display_handle) -- Si aucune configuration n'a été faites la function retourne false est passe a la création du mot de passe ainsi que a la configuration de ce dernier
 
 
 

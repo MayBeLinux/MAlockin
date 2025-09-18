@@ -2,7 +2,7 @@
     ------------------------------------------------------------------------------------
     -- Plugin Name : MAlockin
     -- Author : LumiArt - Studio 
-    -- Version : Git 2.2.0
+    -- Version : Git 3.2.0
     -- Requirements : https / smtp / os 
     -- Requirement Internet Connection
     ------------------------------------------------------------------------------------
@@ -219,7 +219,6 @@ end
             TRIES = TRIES + 1
             -- Appelle vers la fonction du DisplayHandle
             Printf("Access Denied")
-
             if TRIES >= MAX_TRIES then
                 exit_Show()
                 -- Appelle vers la fonction d'envoie d'une requête HTTP

@@ -34,12 +34,12 @@
 --##------------------------- FUNCTION VERIFY IF THE VARIABLES USERS PASSWORD EXISTS IN THIS SHOW---------------------
 
 function Variables_Exists(Current_OS)
-    local Users_Var = nil
+        local Users_Var = nil
         local Users_Var = GetVar(GlobalVars(), "PASSKEY")
+        Printf(type(Users_Var))
         if Users_Var == true then
-            Search_Password(Current_OS)
             UI_LogIN(content)
-        elseif Users_Var == false then
+        elseif Users_Var == nil then
             UI_MAIN(display_handle)
         end
     end
@@ -47,7 +47,7 @@ function Variables_Exists(Current_OS)
 --##---------------------------- FUNCTION DETECT FILE EXISTS IN USB STICK USERS OR NOT-------------------------------------------------------
 
 
-    function Variables_Exists(Current_OS, ...)
+    function File_Exists(Current_OS, ...)
         local drive_path = {}
         local drive_name = {}
         local usb = Root().Temp.DriveCollect
@@ -245,13 +245,14 @@ end
         end
     end
 
-    local selection_drive = PopupInput({
-        title="drive you want to save the file", 
-        caller= displayHandle, 
-        items= driver_found })
-
-
     if selection_drive ~= nil then
+        --## DEF DE LA POPUP INPUT
+    -----------------------------------------
+    local selection_drive = PopupInput({
+    title="drive you want to save the file", 
+    caller= displayHandle, 
+    items= driver_found })
+    ------------------------------------------
         local users_path = driver_path[selection_drive]
         Printf(users_path)  -- Debug USB Drive Path 
         Printf(password)

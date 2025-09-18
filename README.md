@@ -4,7 +4,7 @@
 ### Tableau des Emojis
 
 | Emojis | Description de l'emoji par rapport au debug_correction |
-|: -----|:------------------------------------------------------:|
+| : -----|:------------------------------------------------------:|
 |✨	 |Introduce New Features. |
 |🐛	 |Fix a bug. |
 |🚑	 |Critical Hotfix. |

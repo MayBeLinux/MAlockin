@@ -4,6 +4,7 @@
     -- Author : LumiArt - Studio 
     -- Version : Git 2.2.0
     -- Requirements : https / smtp / os 
+    -- Requirement Internet Connection
     ------------------------------------------------------------------------------------
     --## VARIABLES DISPLAY HANDLE --##
     local pluginName = select(1, ...)

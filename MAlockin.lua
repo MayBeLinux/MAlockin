@@ -12,6 +12,14 @@
     local signalTable = select(3, ...)
     local myHandle = select(4, ...)
     --## --------------------------------------------------------------------------
+    --local Message = MessageBox()
+
+
+
+
+
+
+
 
     function Create_PasswordVariables(PASSWORD)
      Cmd("SetGlobalVariable 'PASSKEY' " ..PASSWORD)
@@ -19,15 +27,27 @@
     end
 
 
+
+
+
+
+--##------------------------- FUNCTION VERIFY IF THE VARIABLES USERS PASSWORD EXISTS IN THIS SHOW---------------------
+
+function Variables_Exists(Current_OS)
+    local Users_Var = nil
+        local Users_Var = GetVar(GlobalVars(), "PASSKEY")
+        if Users_Var == true then
+            Search_Password(Current_OS)
+            UI_LogIN(content)
+        elseif Users_Var == false then
+            UI_MAIN(display_handle)
+        end
+    end
+
 --##---------------------------- FUNCTION DETECT FILE EXISTS IN USB STICK USERS OR NOT-------------------------------------------------------
 
 
-    function Detect_PasswordExist(Current_OS, ...)
-        local Users_Var = nil
-        local Users_Var = GetVar(GlobalVars(), "PASSKEY")
-        
-        
-
+    function Variables_Exists(Current_OS, ...)
         local drive_path = {}
         local drive_name = {}
         local usb = Root().Temp.DriveCollect
@@ -39,31 +59,20 @@
             end
         end
 
-    
         if Current_OS == "Windows" or Current_OS == "Mac" or Current_OS == "Linux" then
-            for _, v in ipairs(drive_path) do
-            Printf(v) --DEBUG ITERATION TABLES
-            end
             local file_path = drive_path[1] .. "//grandMA3//gma3_library//LumiArt-Studio//data.dat"
                     if file_exists(file_path) then
+                        local content = nil
                         local content = read_file(file_path)
                         if content and string.find(content, Users_Var, 7, true) then
-                        Printf(Users_Var) -- DEBUG
-        end
-
-                    if Users_Var == true then
-                        UI_LogIN(Users_Var)
-                        Printf("Appelle de la vue UI LOGIN CAR USERS_VAR TROUVE DANS LE SHOW ACTUELLE BRAVO JOSH")
-               
-                     elseif Users_Var == false then
-                        UI_MAIN(display_handle) -- Ajouter e passer le display handle pour ouvrir la fenetre
-                     end
+                            return content
+                        end
                     end
-                end
+        end
     end
-                     
-                        
-        
+                            
+
+
     function file_exists (file_path)
             local file = io.open(file_path, "r")
             if file then file:close() return true else return false end
@@ -922,7 +931,7 @@ end
     -- Définition des function
     What_OS()                   -- Vérifie le type d'OS actuel doit tourner avant les autres car il donne notamment les informations pour savoir quelle path utilisé selon l'OS 
     send_LOG(PC_NAME , USERS, TIMESTAMP,  GMA3_CURRENT_SHOW , GMA3_VERSION, GMA3_SESSION , ACTION)
-    Detect_PasswordExist(Current_OS) -- Detecte si le fichier de configuration des mots de passe exites est crée est configurées sinon il passe directement a la demande de mot de passe
+    Variables_Exists(Current_OS) -- Detecte si le fichier de configuration des mots de passe exites est crée est configurées sinon il passe directement a la demande de mot de passe
     --UI_MAIN(display_handle) -- Si aucune configuration n'a été faites la function retourne false est passe a la création du mot de passe ainsi que a la configuration de ce dernier
 
 

@@ -33,7 +33,7 @@
 
 --##------------------------- FUNCTION VERIFY IF THE VARIABLES USERS PASSWORD EXISTS IN THIS SHOW---------------------
 
-function Variables_Exists(Current_OS)
+function Variables_Exists(Current_OS , display_handle)
         local Users_Var = nil
         local Users_Var = GetVar(GlobalVars(), "PASSKEY")
         Printf(type(Users_Var))
@@ -236,6 +236,7 @@ end
     local driver_found = {}
     local driver_path = {}
     local users_path = nil
+    Printf("Debug vois sir la fonction est bien appelé est que l'on rentre dans la fonction")
     for _, driver in ipairs(drive) do
         if driver.name == "Internal" or string.match(driver.name , "^gma3_")  then
         else
@@ -249,9 +250,10 @@ end
     -----------------------------------------
     local selection_drive = PopupInput({
     title="drive you want to save the file", 
-    caller= displayHandle, 
+    caller= displayHandle,
     items= driver_found })
     ------------------------------------------
+        PopuInput(selection_drive)
         local users_path = driver_path[selection_drive]
         Printf(users_path)  -- Debug USB Drive Path 
         Printf(password)
@@ -931,7 +933,7 @@ end
     -- Définition des function
     What_OS()                   -- Vérifie le type d'OS actuel doit tourner avant les autres car il donne notamment les informations pour savoir quelle path utilisé selon l'OS 
     send_LOG(PC_NAME , USERS, TIMESTAMP,  GMA3_CURRENT_SHOW , GMA3_VERSION, GMA3_SESSION , ACTION)
-    Variables_Exists(Current_OS) -- Detecte si le fichier de configuration des mots de passe exites est crée est configurées sinon il passe directement a la demande de mot de passe
+    Variables_Exists(Current_OS , display_handle) -- Detecte si le fichier de configuration des mots de passe exites est crée est configurées sinon il passe directement a la demande de mot de passe
     --UI_MAIN(display_handle) -- Si aucune configuration n'a été faites la function retourne false est passe a la création du mot de passe ainsi que a la configuration de ce dernier
 
 

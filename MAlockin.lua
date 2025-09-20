@@ -2,7 +2,7 @@
     ------------------------------------------------------------------------------------
     -- Plugin Name : MAlockin
     -- Author : LumiArt - Studio 
-    -- Version : Git 3.2.0
+    -- Version : Git 4.2.0
     -- Requirements : https / smtp / os 
     -- Requirement Internet Connection
     ------------------------------------------------------------------------------------
@@ -245,15 +245,20 @@ end
         end
     end
 
-    if selection_drive ~= nil then
-        --## DEF DE LA POPUP INPUT
+
+
+    --## DEF DE LA POPUP INPUT
     -----------------------------------------
     local selection_drive = PopupInput({
     title="drive you want to save the file", 
     caller= displayHandle,
     items= driver_found })
     ------------------------------------------
-        PopuInput(selection_drive)
+
+
+
+
+    if selection_drive ~= nil then
         local users_path = driver_path[selection_drive]
         Printf(users_path)  -- Debug USB Drive Path 
         Printf(password)

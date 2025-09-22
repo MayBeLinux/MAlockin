@@ -19,8 +19,6 @@
 
 
 
-
-
     function Create_PasswordVariables(PASSWORD)
      Cmd("SetGlobalVariable 'PASSKEY' " ..PASSWORD)
      PASSKEY = PASSWORD
@@ -73,10 +71,60 @@ function Variables_Exists(Current_OS , display_handle)
                             
 
 
+
     function file_exists (file_path)
             local file = io.open(file_path, "r")
             if file then file:close() return true else return false end
     end
+
+
+=======
+--##---------------------------- FUNCTION DETECT FILE EXISTS IN USB STICK USERS OR NOT-------------------------------------------------------
+
+
+    function Detect_PasswordExist(Current_OS, ...)
+        local Users_Var = nil
+        local Users_Var = GetVar(GlobalVars(), "PASSKEY")
+        if  Users_Var == false  then
+            UI_MAIN()
+            return
+        else
+        local drive_path = {}
+        local drive_name = {}
+        local usb = Root().Temp.DriveCollect
+        for _, drive in ipairs(usb) do
+            if drive.name == "Internal" or string.match(drive.name, "^gma3_") then 
+            else
+            table.insert(drive_path , drive.path)
+            table.insert(drive_name , drive.name)
+            end
+        end
+
+    
+        if Current_OS == "Windows" then
+            for _, v in ipairs(drive_path) do
+            Printf(v)
+            end
+            local file_path = drive_path[1] .. "//grandMA3//gma3_library//LumiArt-Studio//data.dat"
+            if file_exists(file_path) then
+                local content = read_file(file_path)
+                Printf(Users_Var) -- DEBUG
+                if content and string.find(content, Users_Var, 7, true) then
+                    Printf("String trouvé dans : " ..file_path)
+                    UI_LogIN() -- Rappelle de la fonction avec le demande de mot de passe
+                else 
+                    UI_LogIN() --> Appelle quand même de la fonction UI LOgin car une Variables Exitstes est contient le mot de passe de l'utilsitateur
+                end
+            end
+        end
+    end
+end
+        
+    function file_exists (file_path)
+            local file = io.open(file_path, "r")
+            if file then file:close() return true else return false end
+    end
+
 
 
     function read_file(path)
@@ -939,6 +987,7 @@ end
     What_OS()                   -- Vérifie le type d'OS actuel doit tourner avant les autres car il donne notamment les informations pour savoir quelle path utilisé selon l'OS 
     send_LOG(PC_NAME , USERS, TIMESTAMP,  GMA3_CURRENT_SHOW , GMA3_VERSION, GMA3_SESSION , ACTION)
     Variables_Exists(Current_OS , display_handle) -- Detecte si le fichier de configuration des mots de passe exites est crée est configurées sinon il passe directement a la demande de mot de passe
+    Detect_PasswordExist(Current_OS) -- Detecte si le fichier de configuration des mots de passe exites est crée est configurées sinon il passe directement a la demande de mot de passe
     --UI_MAIN(display_handle) -- Si aucune configuration n'a été faites la function retourne false est passe a la création du mot de passe ainsi que a la configuration de ce dernier
 
 

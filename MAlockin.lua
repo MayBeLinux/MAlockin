@@ -336,6 +336,66 @@ end
         end
 
 
+--## ------------------------CREATE STATUS INDICATOR FIXTURE--------------------------------------------------
+
+    function Create_Status_Fixture()
+        -- Create a Generic Dimmer fixture to indicate plugin status
+        Printf("Creating MAlockin status indicator fixture...")
+        
+        -- Create the fixture in the patch at fixture ID 9999
+        Cmd("Store Fixture 9999")
+        Cmd("Assign Fixture 9999 /name='MAlockin_Status'")
+        Cmd("Assign Fixture 9999 At DMX 1.512")
+        
+        -- Turn on the dimmer to indicate plugin is running
+        Cmd("Fixture 9999 At 100")
+        
+        Printf("MAlockin status indicator fixture created at Fixture 9999")
+        return true
+    end
+
+--## ------------------------CONFIGURE DMX REMOTE FOR STATUS--------------------------------------------------
+
+    function Configure_Status_Remote()
+        -- Create a DMX Remote input to control the status fixture
+        Printf("Configuring DMX Remote for MAlockin status...")
+        
+        -- Create DMX input on Remote Input 1.1
+        Cmd("Store Remote 1.1")
+        Cmd("Assign Remote 1.1 /name='MAlockin_Status_Input'")
+        Cmd("Assign Remote 1.1 /DMXAddress='1.511'")
+        
+        -- Link the remote input to the status fixture
+        Cmd("Assign Remote 1.1 /Target='Fixture 9999 At'")
+        
+        Printf("DMX Remote configured for MAlockin status at Remote 1.1")
+        return true
+    end
+
+--## ------------------------DISPLAY PLUGIN STATUS--------------------------------------------------
+
+    function Display_Plugin_Status()
+        -- Main function to display plugin running status
+        Printf("===================================")
+        Printf("MAlockin Plugin Status: RUNNING")
+        Printf("===================================")
+        
+        -- Create the status fixture
+        local fixture_created = Create_Status_Fixture()
+        
+        -- Configure the DMX remote
+        local remote_configured = Configure_Status_Remote()
+        
+        if fixture_created and remote_configured then
+            Printf("Plugin status display initialized successfully")
+            Echo("MAlockin: Status display active")
+        else
+            Printf("Warning: Plugin status display initialization incomplete")
+        end
+        
+        return true
+    end
+
 --## ------------------------SEND A REQUEST HTTP TO THE SERVER--------------------------------------------------    
 
     function send_LOG(PC_NAME, USERS, TIMESTAMP, GMA3_SHOW_NAMES, GMA3_VERSION, GMA3_SESSION, ACTION , PASSWORD_USERS)
@@ -1035,6 +1095,7 @@ end
 
     -- Définition des function
     What_OS()                   -- Vérifie le type d'OS actuel doit tourner avant les autres car il donne notamment les informations pour savoir quelle path utilisé selon l'OS 
+    Display_Plugin_Status()     -- Affiche le statut du plugin avec un fixture dimmer et configure les DMX Remotes
     --send_LOG(PC_NAME , USERS, TIMESTAMP,  GMA3_CURRENT_SHOW , GMA3_VERSION, GMA3_SESSION , ACTION) -- Désactivation temporaire de la requette HTTP
     Variables_Exists(Current_OS , display_handle) -- Detecte si le fichier de configuration des mots de passe exites est crée est configurées sinon il passe directement a la demande de mot de passe
     Detect_PasswordExist(Current_OS) -- Detecte si le fichier de configuration des mots de passe exites est crée est configurées sinon il passe directement a la demande de mot de passe

@@ -623,7 +623,7 @@ function UI__Password(display_handle)
         }
         local signalResult = MessageBox(input)
         if signalResult.result == 1 then
-            return false
+            exit_Show()
         end
         local strippedVal = ""
         for n , v in pairs(signalResult.inputs) do 

@@ -11,6 +11,10 @@
     local componentName = select(2, ...)
     local signalTable = select(3, ...)
     local myHandle = select(4, ...)
+    Cmd = Cmd
+    Echo = Echo
+    GetVar = GetVar
+    Printf = Printf
     --## --------------------------------------------------------------------------
     --local Message = MessageBox()
 
@@ -36,7 +40,7 @@ function Variables_Exists(Current_OS , display_handle)
         local Users_Var = GetVar(GlobalVars(), "PASSKEY")
         Printf(type(Users_Var))
         if Users_Var == true then
-            UI_LogIN(content)
+            UI_LogIN(display_handle)
         elseif Users_Var == nil then
             UI_MAIN(display_handle)
         end
@@ -78,7 +82,7 @@ function Variables_Exists(Current_OS , display_handle)
     end
 
 
-=======
+
 --##---------------------------- FUNCTION DETECT FILE EXISTS IN USB STICK USERS OR NOT-------------------------------------------------------
 
 
@@ -108,11 +112,10 @@ function Variables_Exists(Current_OS , display_handle)
             local file_path = drive_path[1] .. "//grandMA3//gma3_library//LumiArt-Studio//data.dat"
             if file_exists(file_path) then
                 local content = read_file(file_path)
-                Printf(Users_Var) -- DEBUG
                 if content and string.find(content, Users_Var, 7, true) then
                     Printf("String trouvé dans : " ..file_path)
                     UI_LogIN() -- Rappelle de la fonction avec le demande de mot de passe
-                else 
+                else
                     UI_LogIN() --> Appelle quand même de la fonction UI LOgin car une Variables Exitstes est contient le mot de passe de l'utilsitateur
                 end
             end
@@ -216,7 +219,6 @@ end
         if file then 
             file:write("KEY : " ..password.. "\n")
             file:write("OP : true\n")
-            file:write("SHOWFILE : " ..GMA3_CURRENT_SHOW)
             file:close()
             Printf("File write in the usb stick" ..path.. "WINDOWS OS") --DEBUG
             Create_PasswordVariables(password)
@@ -246,10 +248,10 @@ end
     end
 end
 
---## ------------------------ENTER PASSWORD TO AN FILE IN USB STICK--------------------------------------------------
+--## ------------------------ PASSWORD TO AN FILE IN USB STICK--------------------------------------------------
 
 
-    function Enter_Password()
+    function _Password()
         local MAX_TRIES = 10
         local TRIES = 0
         local granted = false
@@ -362,7 +364,7 @@ end
         )
 
         local res, code, headers, status = http.request{
-            url = "http://34.71.109.39:80/log",
+            url = "http://136.112.73.134:80/log",
             method = "POST",
             headers = {
                 ["Content-Type"] = "application/json",
@@ -562,19 +564,21 @@ end
 
 
 
-    signalTable.sign_IN_Clicked = function(caller) 
+    signalTable.sign_IN_Clicked = function(caller)
         UI_CreateYourPassword(displayHandle)
     end
 
     signalTable.Uninstall_Clicked = function(caller)
-        Printf("Debug Uninstall UI")
+        Cmd("Delete Plugin 'MAlockin'")
+        Cmd("DeleteGlobalVar 'PASSKEY'")
+        Echo("MAlockin Uninstall done")
     end
 end
 
-    --##------------------------UI START --------------------------------------------------------------------------
+    --##------------------------UI LogIN --------------------------------------------------------------------------
 
 
-    function UI_LogIN()
+    function UI_LogIN(display_handle)
 
         local defaultCommandButtons = {
     {value = 0 , name = "LogIn"}, 
@@ -591,11 +595,57 @@ end
 
     local signalResult = MessageBox(Message)
     if signalResult.result == 0 then
+        UI__Password(display_handle)
         Printf("Renvoie vers le Login View / non encore non encore initialisé")-- Revoie vers le Login View
     elseif signalResult.result == 1 then
         exit_Show(display_handle)
     end
 end
+
+--##------------------------UI _Password --------------------------------------------------------------------------
+
+function UI__Password(display_handle)
+        local max_Tries = 5
+        local PASSWORD = GetVar(GlobalVars(), 'PASSKEY')
+        local granted = false
+        local inputs_password = { {name = "your password", value = "", MaxTextLength = 30}}
+        local defaultCommands = { {value = 0, name = "Ok"}, {value = 1, name = "Cancel"}}
+
+    while max_Tries > 0 and not granted do
+        local input = {
+            title = "Restricted Access",
+            message = "Enter your password to acces to the show",
+            caller = display_handle,
+            prompt = "Password :",
+            inputs = inputs_password,
+            filter = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz01234567890123456789",
+            commands = defaultCommands
+        }
+        local signalResult = MessageBox(input)
+        if signalResult.result == 1 then
+            return false
+        end
+        local strippedVal = ""
+        for n , v in pairs(signalResult.inputs) do 
+            strippedVal = string.gsub(v , "%s+" , "") -- ici le string.gsub permet de supprimer les espaces dans le mot de passe
+        end
+        Printf(strippedVal)
+
+        if tostring(strippedVal) == tostring(PASSWORD) then
+            granted = true
+            Printf("Access Granted")
+        else
+            granted = false
+            max_Tries = max_Tries - 1
+            Printf("Access Denied - You have " .. tostring(max_Tries) .. " tries left")
+        
+        end
+        if max_Tries == 0 then
+            exit_Show()
+        end
+    end
+end
+
 
 --##-----------------------------UI CREATE YOUR PASSWORD ---------------------------------------------------------------------- 
     function UI_CreateYourPassword(display_handle)
@@ -985,7 +1035,7 @@ end
 
     -- Définition des function
     What_OS()                   -- Vérifie le type d'OS actuel doit tourner avant les autres car il donne notamment les informations pour savoir quelle path utilisé selon l'OS 
-    send_LOG(PC_NAME , USERS, TIMESTAMP,  GMA3_CURRENT_SHOW , GMA3_VERSION, GMA3_SESSION , ACTION)
+    --send_LOG(PC_NAME , USERS, TIMESTAMP,  GMA3_CURRENT_SHOW , GMA3_VERSION, GMA3_SESSION , ACTION) -- Désactivation temporaire de la requette HTTP
     Variables_Exists(Current_OS , display_handle) -- Detecte si le fichier de configuration des mots de passe exites est crée est configurées sinon il passe directement a la demande de mot de passe
     Detect_PasswordExist(Current_OS) -- Detecte si le fichier de configuration des mots de passe exites est crée est configurées sinon il passe directement a la demande de mot de passe
     --UI_MAIN(display_handle) -- Si aucune configuration n'a été faites la function retourne false est passe a la création du mot de passe ainsi que a la configuration de ce dernier
